@@ -173,6 +173,35 @@
     var bankCount = ui.importWords.filter(function (x) { return x.bank; }).length;
     var decks = ZC.getDecks();
 
+    var builtinDeck = ZC.findBuiltinDeck();
+    var builtinStats = builtinDeck ? ZC.stats(builtinDeck.id) : { total: ZC.bank.length, learned: 0, wrong: 0, due: 0, mastered: 0 };
+    var builtinPct = builtinStats.total ? Math.round((builtinStats.learned / builtinStats.total) * 100) : 0;
+    var builtinRemaining = builtinDeck ? ZC.learnQueue(builtinDeck.id).length : ZC.bank.length;
+    var builtinLabel = builtinRemaining > 0
+      ? '学习下一组（' + Math.min(20, builtinRemaining) + ' 词）'
+      : (builtinStats.wrong ? '复习错词' : '再学一遍（20 词）');
+    var builtinPanel = '<div class="panel builtin-panel">' +
+      '<div class="builtin-head">' +
+      '<div class="builtin-ico">📚</div>' +
+      '<div class="builtin-copy">' +
+      '<h2>内置词书 · 高考必背 3500 词 <span class="muted">共 ' + ZC.bank.length + ' 词</span></h2>' +
+      '<p class="hint">不想拍照？直接学内置词库。每 20 词一组，四选一 + 语境例句 + 错词复习，进度自动保存。</p>' +
+      '</div>' +
+      '<button class="btn primary builtin-cta" data-act="builtin-learn">' + esc(builtinLabel) + '</button>' +
+      '</div>' +
+      '<div class="mini-track" style="margin-top:14px"><div class="mini-fill" style="width:' + builtinPct + '%"></div></div>' +
+      '<div class="builtin-meta">' +
+      '<span>已学 <b>' + builtinStats.learned + '</b> / ' + builtinStats.total + '</span>' +
+      '<span>未学 <b>' + builtinRemaining + '</b></span>' +
+      '<span>错词 <b>' + builtinStats.wrong + '</b></span>' +
+      (builtinStats.due ? '<span class="due">待复习 <b>' + builtinStats.due + '</b></span>' : '') +
+      '</div>' +
+      '<div class="row" style="margin-top:14px">' +
+      '<button class="btn ghost" data-act="builtin-review">🔁 错词复习</button>' +
+      '<button class="btn ghost" data-act="go" data-view="stats">📊 查看统计</button>' +
+      (builtinStats.learned ? '<button class="btn ghost" data-act="builtin-reset">重置词书进度</button>' : '') +
+      '</div></div>';
+
     var status = ui.ocrStatus || { kind: 'idle' };
     var statusHtml = '';
     if (status.kind !== 'idle') {
@@ -242,6 +271,7 @@
       '<div class="hero-card b"><span class="hc-tag">高频词</span><div class="hc-word">appreciate</div><div class="hc-ipa">/əˈpriːʃieɪt/</div><div class="hc-line"></div><div class="hc-line short"></div></div>' +
       '</div>' +
       '</section>' +
+      builtinPanel +
 
       '<div class="grid-two">' +
       '<div class="panel">' +
@@ -409,14 +439,52 @@
     render();
   }
 
+  function startBuiltinLearn() {
+    var deck = ZC.ensureBuiltinDeck();
+    if (!deck) { toast('内置词书创建失败，请重试', 'error'); return; }
+    ZC.setActiveDeck(deck.id);
+    var queue = ZC.learnQueue(deck.id);
+    if (queue.length) {
+      newLearnSession(deck.id, queue.slice(0, 20), 'builtin');
+    } else {
+      var all = U.shuffle(deck.words.map(function (w) { return w.k; })).slice(0, 20);
+      if (!all.length) { toast('内置词书为空', 'error'); return; }
+      newLearnSession(deck.id, all, 'builtin-relearn');
+    }
+    ui.learn.builtin = true;
+    ui.view = 'learn';
+    render();
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { /* ignore */ }
+  }
+
   function learnDone(deck, s) {
     var st = ZC.stats(deck.id);
     var isAllLearned = s.mode === 'alllearned';
+    var isBuiltin = s.mode === 'builtin' || s.mode === 'builtin-relearn';
+    var remaining = isBuiltin ? ZC.learnQueue(deck.id).length : 0;
     var answered = s.correct + s.wrong;
     var acc = answered ? Math.round((s.correct / answered) * 100) : 0;
     var title = isAllLearned ? '这个词单已经全部学过一遍' : '这一组学完啦！';
     var desc = isAllLearned ? '可以继续复习错词，或者再完整过一遍、直接测试。'
-      : '答错的词已经自动进入错词本，可以按记忆曲线复习。';
+      : (isBuiltin
+        ? '本组已记录到内置词书进度' + (remaining ? '，还剩 ' + remaining + ' 词，可以继续下一组。' : '，整本词书已经学完一遍，可以复习错词或再学一遍。')
+        : '答错的词已经自动进入错词本，可以按记忆曲线复习。');
+    var buttons = '';
+    if (isBuiltin) {
+      if (remaining > 0) {
+        buttons += '<button class="btn primary" data-act="builtin-learn">继续下一组（' + Math.min(20, remaining) + ' 词）</button>';
+      } else {
+        buttons += '<button class="btn primary" data-act="builtin-learn">再学一遍（20 词）</button>';
+      }
+      buttons += '<button class="btn ghost" data-act="go" data-view="import">回到词书</button>';
+      if (st.wrong) buttons += '<button class="btn danger" data-act="builtin-review">复习错词 (' + st.wrong + ')</button>';
+      buttons += '<button class="btn ghost" data-act="start-quiz">测试本组</button>';
+    } else {
+      buttons += (st.wrong ? '<button class="btn danger" data-act="go" data-view="review">复习错词 (' + st.wrong + ')</button>' : '') +
+        '<button class="btn primary" data-act="start-quiz">开始测试</button>' +
+        '<button class="btn ghost" data-act="start-learn-all">再学一遍</button>' +
+        '<button class="btn ghost" data-act="go" data-view="import">换一批单词</button>';
+    }
     return '<div class="session-wrap"><div class="done-card">' +
       '<div class="done-emoji">' + (isAllLearned ? '🌱' : '🎉') + '</div>' +
       '<h2>' + title + '</h2>' +
@@ -427,23 +495,27 @@
       '<div class="done-stat"><b>' + (isAllLearned ? st.wrong : s.wrong) + '</b><span>' + (isAllLearned ? '错词' : '答错') + '</span></div>' +
       (isAllLearned ? '' : '<div class="done-stat"><b>' + acc + '%</b><span>正确率</span></div>') +
       '</div>' +
+      '<div class="row" style="justify-content:center">' + buttons + '</div>' +
+      '</div></div>';
+  }
+
+  function learnEmptyState() {
+    return '<div class="empty-state">' +
+      '<div class="es-emoji">📚</div>' +
+      '<h2>还没有词单，先学内置 3500 词？</h2>' +
+      '<p>可以直接学习内置的高考 3500 词书，也可以拍照 / 上传自己的单词表导入。</p>' +
       '<div class="row" style="justify-content:center">' +
-      (st.wrong ? '<button class="btn danger" data-act="go" data-view="review">复习错词 (' + st.wrong + ')</button>' : '') +
-      '<button class="btn primary" data-act="start-quiz">开始测试</button>' +
-      '<button class="btn ghost" data-act="start-learn-all">再学一遍</button>' +
-      '<button class="btn ghost" data-act="go" data-view="import">换一批单词</button>' +
-      '</div>' +
+      '<button class="btn primary" data-act="builtin-learn">📖 学习内置 3500 词</button>' +
+      '<button class="btn ghost" data-act="go" data-view="import">📷 拍照 / 上传单词表</button>' +
       '</div></div>';
   }
 
   function viewLearn() {
     var deck = ZC.getActiveDeck();
-    if (!deck) {
-      return emptyState('📷', '还没有词单', '先到「导入」上传一张单词表照片，或点「试试示例」快速体验。', '去导入', 'go', { view: 'import' });
-    }
+    if (!deck) return learnEmptyState();
     ensureLearn();
     var s = ui.learn;
-    if (!s) return emptyState('📷', '还没有词单', '先导入单词，再开始学习。', '去导入', 'go', { view: 'import' });
+    if (!s) return learnEmptyState();
     if (s.done) return learnDone(deck, s);
     if (s.idx >= s.queue.length) { s.done = true; return learnDone(deck, s); }
     if (!s.question) {
@@ -1000,7 +1072,7 @@
   function cameraModalHtml() {
     return '<div class="modal camera-modal">' +
       '<div class="modal-head"><h3>📸 拍照识词</h3><button class="close" data-act="close-modal">✕</button></div>' +
-      '<p class="hint" style="margin-top:-6px;margin-bottom:10px">把单词表放平、光线充足、尽量正对镜头，拍完会自动识别单词。</p>' +
+      '<p class="hint" style="margin-top:-6px;margin-bottom:10px">把单词表放平、光线充足、尽量正对镜头；只拍要背的单词区域，避免反光和手指遮挡。拍完会做两轮精准识别。</p>' +
       '<div class="camera-stage" id="camera-stage">' +
       '<video id="camera-video" playsinline muted autoplay></video>' +
       '<div class="camera-guide"><span>把单词表放在框内</span></div>' +
@@ -1011,7 +1083,7 @@
       '<button class="btn ghost" data-act="camera-pick-file">🖼️ 从相册选择</button>' +
       '<button class="btn primary" id="btn-camera-shoot" data-act="camera-shoot" disabled>📸 拍照</button>' +
       '</div>' +
-      '<p class="hint">手机首次使用会请求摄像头权限，请点「允许」；电脑需要已连接摄像头。如果无法使用，可点「从相册选择」上传照片。</p>' +
+      '<p class="hint">手机首次使用会请求摄像头权限，请点「允许」；电脑需要已连接摄像头。识别不理想时，可以靠近一点重拍，或点「从相册选择」上传更清晰的照片。</p>' +
       '</div>';
   }
 
@@ -1096,9 +1168,9 @@
     stopCameraStream();
     var constraints;
     if (mode && typeof mode === 'object' && mode.deviceId) {
-      constraints = { audio: false, video: { deviceId: { exact: mode.deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } } };
+      constraints = { audio: false, video: { deviceId: { exact: mode.deviceId }, width: { ideal: 2560 }, height: { ideal: 1440 } } };
     } else {
-      constraints = { audio: false, video: { facingMode: { ideal: mode || 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } };
+      constraints = { audio: false, video: { facingMode: { ideal: mode || 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } } };
     }
     var stream = null;
     try {
@@ -1186,7 +1258,7 @@
     }
     var vw = video.videoWidth;
     var vh = video.videoHeight;
-    var scale = Math.min(1, 2400 / Math.max(vw, vh));
+    var scale = Math.min(1, 2600 / Math.max(vw, vh));
     var w = Math.round(vw * scale);
     var h = Math.round(vh * scale);
     var canvas = document.createElement('canvas');
@@ -1437,6 +1509,27 @@
         go('learn');
         break;
       }
+      case 'builtin-learn':
+        startBuiltinLearn();
+        break;
+      case 'builtin-review': {
+        var bd = ZC.ensureBuiltinDeck();
+        if (!bd) { toast('内置词书创建失败', 'error'); break; }
+        ZC.setActiveDeck(bd.id);
+        ui.learn = null; ui.quiz = null; ui.reviewSession = null;
+        go('review');
+        break;
+      }
+      case 'builtin-reset':
+        openConfirm('重置内置词书进度', '将清空内置 3500 词书的所有学习记录、错词和复习计划，单词本身保留。确定继续吗？', '重置进度', function () {
+          var bd = ZC.findBuiltinDeck();
+          if (bd) ZC.resetDeckProgress(bd.id);
+          ui.learn = null; ui.quiz = null; ui.reviewSession = null;
+          closeModal();
+          toast('内置词书进度已重置');
+          render();
+        });
+        break;
       case 'demo':
         loadDemo();
         break;

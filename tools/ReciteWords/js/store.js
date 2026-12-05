@@ -77,7 +77,7 @@
   function lemmaCandidates(w) {
     var out = [];
     function add(x, derived) {
-      if (!x || x.length < 2) return;
+      if (!x) return;
       if (derived && x.length < 3) return;
       if (out.indexOf(x) === -1) out.push(x);
     }
@@ -325,6 +325,41 @@
     save();
     return deck;
   }
+
+  /* ------------------------- 内置高考 3500 词书 ------------------------- */
+  var BUILTIN_NAME = '内置 · 高考 3500 词';
+  function findBuiltinDeck() {
+    return state.decks.find(function (d) { return d.builtin === true; }) ||
+      state.decks.find(function (d) { return d.name === BUILTIN_NAME; }) || null;
+  }
+  function ensureBuiltinDeck() {
+    var deck = findBuiltinDeck();
+    if (deck) {
+      if (deck.builtin !== true) { deck.builtin = true; save(); }
+      return deck;
+    }
+    // 精讲词条排前面，先学高频/熟词生义，再进入 3500 核心词
+    var ordered = bank.slice().sort(function (a, b) {
+      var ca = a.src === 'G' ? 1 : 0;
+      var cb = b.src === 'G' ? 1 : 0;
+      if (ca !== cb) return ca - cb;
+      return a.w.toLowerCase().localeCompare(b.w.toLowerCase());
+    });
+    deck = createDeck({
+      name: BUILTIN_NAME,
+      words: ordered.map(function (e) { return e.w; }),
+      image: null,
+      imageName: ''
+    });
+    if (deck) {
+      deck.builtin = true;
+      save();
+    }
+    return deck;
+  }
+  ZC.BUILTIN_NAME = BUILTIN_NAME;
+  ZC.findBuiltinDeck = findBuiltinDeck;
+  ZC.ensureBuiltinDeck = ensureBuiltinDeck;
   function deleteDeck(id) {
     var i = state.decks.findIndex(function (d) { return d.id === id; });
     if (i === -1) return false;

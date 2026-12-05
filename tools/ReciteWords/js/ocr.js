@@ -53,6 +53,32 @@
   var workerEngineName = null;
   var currentProgress = null;
   var lastEngineName = null;
+  var progressBase = 0.62;
+  var progressSpan = 0.33;
+
+  /* 识词的两套 Tesseract 参数：单词表/整块文本 vs 稀疏文字，取匹配词库更多的结果 */
+  var WHITELIST = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'-";
+  var PROFILES = [
+    {
+      name: '整块排版',
+      params: {
+        tessedit_pageseg_mode: '6',
+        tessedit_char_whitelist: WHITELIST,
+        preserve_interword_spaces: '1',
+        user_defined_dpi: '300'
+      }
+    },
+    {
+      name: '增强对比',
+      binary: true,
+      params: {
+        tessedit_pageseg_mode: '6',
+        tessedit_char_whitelist: WHITELIST,
+        preserve_interword_spaces: '1',
+        user_defined_dpi: '300'
+      }
+    }
+  ];
 
   function ocrError(message, code) {
     var e = new Error(message);
@@ -82,7 +108,7 @@
   }
   function mapProgress(status, p) {
     p = typeof p === 'number' ? Math.max(0, Math.min(1, p)) : 0;
-    if (status === 'recognizing text') return 0.62 + p * 0.33;
+    if (status === 'recognizing text') return progressBase + p * progressSpan;
     if (status === 'loading language traineddata') return 0.18 + p * 0.32;
     if (status === 'loading tesseract core') return 0.04 + p * 0.1;
     if (status === 'initializing tesseract') return 0.16;
@@ -137,7 +163,39 @@
     return libPromise;
   }
 
-  /* 图片预处理：缩放到合适尺寸 + 灰度 + 对比度拉伸，提升识别率 */
+  /* 局部自适应二值化：应对手机拍照的光照不均 / 阴影 */
+  function adaptiveThreshold(gray, w, h) {
+    var integral = new Float64Array((w + 1) * (h + 1));
+    for (var y = 1; y <= h; y++) {
+      var rowsum = 0;
+      for (var x = 1; x <= w; x++) {
+        rowsum += gray[(y - 1) * w + (x - 1)];
+        integral[y * (w + 1) + x] = integral[(y - 1) * (w + 1) + x] + rowsum;
+      }
+    }
+    var out = new Uint8ClampedArray(w * h);
+    var win = Math.max(15, Math.round(Math.min(w, h) / 28));
+    if (win % 2 === 0) win++;
+    var r = win >> 1;
+    for (var yy = 0; yy < h; yy++) {
+      var y1 = Math.max(0, yy - r);
+      var y2 = Math.min(h - 1, yy + r);
+      for (var xx = 0; xx < w; xx++) {
+        var x1 = Math.max(0, xx - r);
+        var x2 = Math.min(w - 1, xx + r);
+        var area = (x2 - x1 + 1) * (y2 - y1 + 1);
+        var sum = integral[(y2 + 1) * (w + 1) + (x2 + 1)] -
+          integral[y1 * (w + 1) + (x2 + 1)] -
+          integral[(y2 + 1) * (w + 1) + x1] +
+          integral[y1 * (w + 1) + x1];
+        var mean = sum / area;
+        out[yy * w + xx] = gray[yy * w + xx] < mean * 0.9 ? 0 : 255;
+      }
+    }
+    return out;
+  }
+
+  /* 图片预处理：缩放到合适尺寸 + 灰度对比度拉伸；另外生成一张自适应二值图用于第二轮识别 */
   function preprocessImage(file) {
     return new Promise(function (resolve, reject) {
       var url = URL.createObjectURL(file);
@@ -148,8 +206,8 @@
           var w = img.naturalWidth || img.width;
           var h = img.naturalHeight || img.height;
           if (!w || !h) { reject(new Error('图片尺寸异常')); return; }
-          var maxSide = 2400;
-          var minSide = 1200;
+          var maxSide = 2600;
+          var minSide = 1400;
           var scale = Math.min(1, maxSide / Math.max(w, h));
           if (Math.max(w, h) < minSide) scale = Math.min(2.5, minSide / Math.max(w, h));
           var outW = Math.max(1, Math.round(w * scale));
@@ -185,10 +243,32 @@
             d[p + 3] = 255;
           }
           ctx.putImageData(imageData, 0, 0);
-          canvas.toBlob(function (blob) {
-            if (!blob) { reject(new Error('图片处理失败')); return; }
-            resolve({ blob: blob, width: outW, height: outH });
-          }, 'image/jpeg', 0.92);
+
+          // 二值图
+          var bw = adaptiveThreshold(gray, outW, outH);
+          var bCanvas = document.createElement('canvas');
+          bCanvas.width = outW;
+          bCanvas.height = outH;
+          var bCtx = bCanvas.getContext('2d');
+          var bImage = bCtx.createImageData(outW, outH);
+          var bd = bImage.data;
+          for (var m = 0; m < bw.length; m++) {
+            var p2 = m * 4;
+            bd[p2] = bd[p2 + 1] = bd[p2 + 2] = bw[m];
+            bd[p2 + 3] = 255;
+          }
+          bCtx.putImageData(bImage, 0, 0);
+
+          var toBlob = function (cv, type, quality) {
+            return new Promise(function (res, rej) {
+              cv.toBlob(function (b) { b ? res(b) : rej(new Error('图片处理失败')); }, type, quality);
+            });
+          };
+          Promise.all([toBlob(canvas, 'image/jpeg', 0.94), toBlob(bCanvas, 'image/png')])
+            .then(function (blobs) {
+              resolve({ blob: blobs[0], binaryBlob: blobs[1], width: outW, height: outH });
+            })
+            .catch(reject);
         } catch (e) {
           reject(e);
         }
@@ -244,6 +324,26 @@
     return preprocessImage(file);
   }
 
+  function scoreText(text) {
+    try {
+      var list = (ZC.buildImportList ? ZC.buildImportList(text) : []);
+      var bank = 0;
+      list.forEach(function (x) { if (x.bank) bank++; });
+      return { bank: bank, total: list.length };
+    } catch (e) {
+      return { bank: 0, total: 0 };
+    }
+  }
+
+  function withTimeout(promise, ms, label) {
+    return new Promise(function (resolve, reject) {
+      var timer = setTimeout(function () {
+        reject(ocrError('识词超时（' + label + '），可能是网络太慢。请重试，或改用粘贴文本。', 'TIMEOUT'));
+      }, ms);
+      promise.then(function (v) { clearTimeout(timer); resolve(v); }, function (e) { clearTimeout(timer); reject(e); });
+    });
+  }
+
   async function recognize(file, onProgress) {
     currentProgress = onProgress || null;
     try {
@@ -260,17 +360,37 @@
         var engine = engines[i];
         try {
           if (onProgress) onProgress(0.06, '正在初始化识词引擎…', true);
-          var w = await ensureWorker(engine);
-          w = worker;
-          if (onProgress) onProgress(0.62, '正在识别文字…', true);
-          var result = await w.recognize(prepared.blob);
-          var text = (result && result.data && result.data.text) || '';
-          if (!text.trim()) {
+          var w = await withTimeout(ensureWorker(engine), 150000, '引擎加载');
+          var best = null;
+          for (var pi = 0; pi < PROFILES.length; pi++) {
+            var profile = PROFILES[pi];
+            try {
+              if (w.setParameters) {
+                try { await w.setParameters(profile.params); } catch (eSet) { /* ignore */ }
+              }
+              progressBase = 0.60 + pi * 0.18;
+              progressSpan = 0.17;
+              if (onProgress) onProgress(progressBase, '正在识别文字（' + (pi + 1) + '/' + PROFILES.length + ' · ' + profile.name + '）…', true);
+              var passBlob = (profile.binary && prepared.binaryBlob) ? prepared.binaryBlob : prepared.blob;
+              var result = await withTimeout(w.recognize(passBlob), 90000, '文字识别');
+              var text = (result && result.data && result.data.text) || '';
+              if (!text.trim()) continue;
+              var score = scoreText(text);
+              if (!best ||
+                score.bank > best.bank ||
+                (score.bank === best.bank && score.total > best.total)) {
+                best = { text: text, score: score, profile: profile.name };
+              }
+            } catch (ePass) {
+              lastErr = ePass;
+            }
+          }
+          if (!best) {
             await resetWorker();
             throw ocrError('没有从图片里识别到英文单词。试试更清晰、正对拍摄的照片，或直接用「粘贴文本」导入。', 'NO_TEXT');
           }
           if (onProgress) onProgress(0.98, '识别完成，正在提取单词…', true);
-          return { text: text, engine: engine.name, backend: 'cdn' };
+          return { text: best.text, engine: engine.name + ' · ' + best.profile, backend: 'cdn' };
         } catch (e) {
           lastErr = e;
           await resetWorker();
