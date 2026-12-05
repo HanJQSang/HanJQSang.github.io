@@ -1,0 +1,342 @@
+{
+  "able": {
+    "s": "She is able to solve difficult maths problems in minutes.",
+    "sc": "她能在几分钟内解出困难的数学题。"
+  },
+  "abundant": {
+    "s": "The region has abundant rainfall, so its fields stay green all year.",
+    "sc": "该地区雨水充足，因此田野终年常绿。"
+  },
+  "academy": {
+    "s": "He studied painting at a famous art academy in Paris.",
+    "sc": "他在巴黎一所著名的艺术学院学习绘画。"
+  },
+  "accelerate": {
+    "s": "The car accelerated smoothly as the driver stepped on the gas.",
+    "sc": "司机踩下油门，汽车平稳地加速。"
+  },
+  "accent": {
+    "s": "She speaks English with a slight French accent.",
+    "sc": "她说英语带有轻微的法国口音。"
+  },
+  "account": {
+    "s": "The report gave a clear account of the accident.",
+    "sc": "这份报告清楚地描述了这起事故。"
+  },
+  "acid": {
+    "s": "The acid taste of unripe fruit can hurt your teeth.",
+    "sc": "未成熟水果的酸味会伤害牙齿。"
+  },
+  "agency": {
+    "s": "She booked her flight through a small travel agency downtown.",
+    "sc": "她通过市中心一家小旅行社预订了机票。"
+  },
+  "aggressive": {
+    "s": "The aggressive dog barked loudly at every passer-by.",
+    "sc": "那只凶猛的狗对每个路人都大声吠叫。"
+  },
+  "aid": {
+    "s": "Foreign aid helped the village rebuild its school after the flood.",
+    "sc": "外国援助帮助这个村庄在洪水后重建了学校。"
+  },
+  "apple": {
+    "s": "He ate a red apple while walking through the park.",
+    "sc": "他一边穿过公园一边吃着一个红苹果。"
+  },
+  "arbitrary": {
+    "s": "The teacher made an arbitrary rule and refused to explain it.",
+    "sc": "老师随意定了一条规则，并拒绝解释。"
+  },
+  "artist": {
+    "s": "The young artist painted a colourful landscape on the old wall.",
+    "sc": "这位年轻艺术家在旧墙上画了一幅色彩斑斓的风景。"
+  },
+  "awesome": {
+    "s": "The view from the mountain top was truly awesome.",
+    "sc": "山顶的景色确实令人敬畏。"
+  },
+  "battle": {
+    "s": "The soldiers won an important battle near the river.",
+    "sc": "士兵们在河边赢得了一场重要的战役。"
+  },
+  "being": {
+    "s": "Every living being needs clean air and fresh water.",
+    "sc": "每个生物都需要洁净的空气和淡水。"
+  },
+  "beneficial": {
+    "s": "Regular exercise is beneficial to both body and mind.",
+    "sc": "经常锻炼对身心都有益。"
+  },
+  "border": {
+    "s": "They crossed the border into France early in the morning.",
+    "sc": "他们清晨越过边境进入法国。"
+  },
+  "born": {
+    "s": "She was born in a small village near the sea.",
+    "sc": "她出生在靠近大海的一个小村庄。"
+  },
+  "bound": {
+    "s": "The prisoner was bound to a chair for two hours.",
+    "sc": "囚犯被绑在椅子上两个小时。"
+  },
+  "brand": {
+    "s": "This brand of coffee is popular among young office workers.",
+    "sc": "这个牌子的咖啡在年轻上班族中很受欢迎。"
+  },
+  "capital": {
+    "s": "Beijing is the capital of China and a bustling city.",
+    "sc": "北京是中国的首都，也是一座繁忙的城市。"
+  },
+  "capsule": {
+    "s": "The doctor told me to take one capsule after each meal.",
+    "sc": "医生让我每餐后服一粒胶囊。"
+  },
+  "cartoon": {
+    "s": "My little brother watches a cartoon every morning before breakfast.",
+    "sc": "我弟弟每天早饭前看一部动画片。"
+  },
+  "ceiling": {
+    "s": "A bright lamp hangs from the ceiling of the hall.",
+    "sc": "一盏明亮的灯悬挂在大厅的天花板上。"
+  },
+  "celebration": {
+    "s": "The whole town joined the celebration of the school's anniversary.",
+    "sc": "全镇人都参加了学校校庆的庆祝活动。"
+  },
+  "century": {
+    "s": "This castle was built in the twelfth century.",
+    "sc": "这座城堡建于十二世纪。"
+  },
+  "ceremony": {
+    "s": "The wedding ceremony took place in a beautiful garden.",
+    "sc": "婚礼在一座美丽的花园里举行。"
+  },
+  "characteristic": {
+    "s": "It is characteristic of her to help others without being asked.",
+    "sc": "主动帮助别人是她的特点。"
+  },
+  "chart": {
+    "s": "The chart clearly shows how sales changed over the year.",
+    "sc": "这张图表清楚地显示了一年来的销售变化。"
+  },
+  "chemical": {
+    "s": "The factory must reduce the chemicals it pours into the river.",
+    "sc": "这家工厂必须减少排入河中的化学物质。"
+  },
+  "chick": {
+    "s": "The little chick followed its mother around the farmyard.",
+    "sc": "那只小鸡跟着妈妈在农场院子里转。"
+  },
+  "clerk": {
+    "s": "The clerk at the front desk handed me a room key.",
+    "sc": "前台职员递给我一把房间钥匙。"
+  },
+  "clinic": {
+    "s": "She works as a nurse at a small clinic downtown.",
+    "sc": "她在市中心一家小诊所当护士。"
+  },
+  "close": {
+    "s": "Please close the window before you leave the classroom.",
+    "sc": "离开教室前请关上窗户。"
+  },
+  "coin": {
+    "s": "He collected old coins from many different countries.",
+    "sc": "他收藏了许多不同国家的旧硬币。"
+  },
+  "component": {
+    "s": "A single faulty component can stop the whole machine.",
+    "sc": "一个出了故障的零部件就可能让整台机器停转。"
+  },
+  "conservative": {
+    "s": "My grandfather holds conservative views about marriage and family.",
+    "sc": "我祖父对婚姻和家庭持保守看法。"
+  },
+  "continent": {
+    "s": "Africa is the second largest continent in the world.",
+    "sc": "非洲是世界第二大洲。"
+  },
+  "cookie": {
+    "s": "She baked a batch of chocolate cookies for the party.",
+    "sc": "她为聚会烤了一批巧克力饼干。"
+  },
+  "creature": {
+    "s": "Strange creatures live deep in the dark ocean.",
+    "sc": "奇怪的生物生活在黑暗的海洋深处。"
+  },
+  "cubic": {
+    "s": "The tank can hold about fifty cubic metres of water.",
+    "sc": "这个水箱大约能装五十立方米的水。"
+  },
+  "database": {
+    "s": "The company keeps all customer records in one secure database.",
+    "sc": "公司把所有客户记录保存在一个安全的数据库中。"
+  },
+  "defend": {
+    "s": "The players defended their goal bravely until the final whistle.",
+    "sc": "球员们勇敢地防守球门，直到终场哨响。"
+  },
+  "delicate": {
+    "s": "The delicate glass vase broke when it fell off the shelf.",
+    "sc": "那只精致的玻璃花瓶从架子上掉下来摔碎了。"
+  },
+  "destroy": {
+    "s": "The fire destroyed most of the old wooden houses.",
+    "sc": "大火烧毁了大部分旧木屋。"
+  },
+  "determination": {
+    "s": "Her determination to finish the race impressed all the spectators.",
+    "sc": "她坚持跑完全程的决心让所有观众印象深刻。"
+  },
+  "difference": {
+    "s": "There is a big difference between knowing and really understanding.",
+    "sc": "知道和真正理解之间有很大差别。"
+  },
+  "dimension": {
+    "s": "The dimensions of the box are given in the manual.",
+    "sc": "这个箱子的尺寸在说明书上有说明。"
+  },
+  "disabled": {
+    "s": "The new building has ramps for disabled visitors.",
+    "sc": "新大楼设有供残疾访客使用的坡道。"
+  },
+  "disturbing": {
+    "s": "The news about the accident was deeply disturbing to us.",
+    "sc": "关于那场事故的消息让我们深感不安。"
+  },
+  "diverse": {
+    "s": "Our city is home to people from diverse cultural backgrounds.",
+    "sc": "我们这座城市住着来自不同文化背景的人。"
+  },
+  "division": {
+    "s": "The pupils are learning long division this week.",
+    "sc": "学生们这周在学长除法。"
+  },
+  "download": {
+    "s": "You can download the app for free from the website.",
+    "sc": "你可以从网站免费下载这个应用程序。"
+  },
+  "eastern": {
+    "s": "The eastern part of the country is warm and wet.",
+    "sc": "这个国家的东部温暖潮湿。"
+  },
+  "ecology": {
+    "s": "She studies ecology at a university in the north.",
+    "sc": "她在北方的一所大学学习生态学。"
+  },
+  "edition": {
+    "s": "This is the third edition of the famous dictionary.",
+    "sc": "这是那本著名词典的第三版。"
+  },
+  "editor": {
+    "s": "The editor read my article and suggested several useful changes.",
+    "sc": "编辑看了我的文章，并提出了几处有用的修改建议。"
+  },
+  "elect": {
+    "s": "The students elected her as the new class monitor.",
+    "sc": "学生们选她当新的班长。"
+  },
+  "electronic": {
+    "s": "Many electronic devices are sold in this shop.",
+    "sc": "这家商店出售许多电子产品。"
+  },
+  "energetic": {
+    "s": "The energetic puppy ran round the garden for an hour.",
+    "sc": "那只精力旺盛的小狗在花园里跑了一个小时。"
+  },
+  "enterprise": {
+    "s": "He runs a small enterprise that makes wooden toys.",
+    "sc": "他经营一家制作木制玩具的小企业。"
+  },
+  "entrance": {
+    "s": "We waited for our friends at the main entrance.",
+    "sc": "我们在正门等朋友。"
+  },
+  "equipment": {
+    "s": "The school bought new equipment for its science laboratory.",
+    "sc": "学校为理科实验室购买了新设备。"
+  },
+  "event": {
+    "s": "The sports event attracted hundreds of visitors from nearby towns.",
+    "sc": "这次体育赛事吸引了附近城镇数以百计的观众。"
+  },
+  "fairness": {
+    "s": "The judge treated both sides with complete fairness.",
+    "sc": "法官完全公平地对待双方。"
+  },
+  "finance": {
+    "s": "He works in finance and deals with large sums daily.",
+    "sc": "他从事金融工作，每天处理大笔款项。"
+  },
+  "flesh": {
+    "s": "The flesh of the peach is soft and sweet.",
+    "sc": "桃子的果肉柔软香甜。"
+  },
+  "floor": {
+    "s": "She swept the kitchen floor before the guests arrived.",
+    "sc": "她在客人到来前扫了厨房地板。"
+  },
+  "flower": {
+    "s": "Bright yellow flowers opened in the warm spring sun.",
+    "sc": "鲜艳的黄花在温暖的春光中绽放。"
+  },
+  "format": {
+    "s": "Please save the file in a common picture format.",
+    "sc": "请把文件保存为常见的图片格式。"
+  },
+  "frontier": {
+    "s": "They lived near the frontier between the two countries.",
+    "sc": "他们住在两国之间的边境附近。"
+  },
+  "frost": {
+    "s": "Thick frost covered the grass on the cold winter morning.",
+    "sc": "寒冷的冬日早晨，厚厚的霜覆盖着草地。"
+  },
+  "gallery": {
+    "s": "We spent the afternoon at a quiet art gallery.",
+    "sc": "我们在一家安静的美术馆度过了下午。"
+  },
+  "grey": {
+    "s": "Grey clouds gathered above the hills before the storm.",
+    "sc": "暴风雨前，灰色的云聚集在山丘上空。"
+  },
+  "guidance": {
+    "s": "Under his guidance, the young players improved very quickly.",
+    "sc": "在他的指导下，年轻球员进步很快。"
+  },
+  "hammer": {
+    "s": "He hammered the nail into the wooden board.",
+    "sc": "他把钉子锤进木板。"
+  },
+  "harbour": {
+    "s": "Several fishing boats returned to the harbour at sunset.",
+    "sc": "几艘渔船在日落时回到港口。"
+  },
+  "headline": {
+    "s": "The story appeared as the main headline in every newspaper.",
+    "sc": "这条新闻成了每份报纸的头条标题。"
+  },
+  "hearing": {
+    "s": "His hearing was damaged by years of loud music.",
+    "sc": "他的听力被多年的大音量音乐损害了。"
+  },
+  "import": {
+    "s": "The country imports almost all of its oil from abroad.",
+    "sc": "这个国家几乎所有的石油都从国外进口。"
+  },
+  "institution": {
+    "s": "This university is the oldest educational institution in the city.",
+    "sc": "这所大学是本市最古老的教育机构。"
+  },
+  "international": {
+    "s": "An international conference on climate change opened in Paris.",
+    "sc": "一场关于气候变化的国际会议在巴黎开幕。"
+  },
+  "interview": {
+    "s": "She had a job interview at the bank yesterday.",
+    "sc": "她昨天在银行参加了一场求职面试。"
+  },
+  "jar": {
+    "s": "He opened a jar of honey for breakfast.",
+    "sc": "他早餐时打开了一罐蜂蜜。"
+  }
+}

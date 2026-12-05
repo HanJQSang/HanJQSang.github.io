@@ -287,20 +287,114 @@
         '<button class="btn ghost" data-act="go" data-view="quiz">去测试</button>' +
         '<button class="btn ghost" data-act="go" data-view="review">错词复习</button></div></div></div>' : '') +
       deckQuick +
-      '<p class="hint" style="text-align:center;margin-top:20px">内置 ' + ZC.bank.length + ' 个高考核心词（86 个熟词生义 + 86 个核心动词名词 + 86 个高频抽象词 + 90 个阅读高频词）。学习进度自动保存在本机浏览器。</p>' +
+      '<p class="hint" style="text-align:center;margin-top:20px">内置 ' + ZC.bank.length + ' 个高考核心词（覆盖高考必背 3500 词），其中 348 个为精讲词条（含熟词生义、例句）。学习进度自动保存在本机浏览器。</p>' +
       '</div>';
   }
 
-  /* ------------------------- 学习 ------------------------- */
+  /* ------------------------- 学习（四选一 + 语境） ------------------------- */
+  function renderMeaningOptions(question, state, act) {
+    return question.options.map(function (o, i) {
+      var cls = 'option option-meaning';
+      if (state.answered) {
+        if (o.correct) cls += ' correct';
+        else if (i === state.chosen) cls += ' wrong';
+        else cls += ' dim';
+      }
+      return '<button class="' + cls + '" data-act="' + act + '" data-idx="' + i + '"' + (state.answered ? ' disabled' : '') + '>' +
+        '<span class="key">' + String.fromCharCode(65 + i) + '</span>' +
+        '<span class="option-body"><span class="opt-pos">' + esc(o.pos) + '</span>' +
+        '<span class="opt-text">' + esc(o.text) + '</span></span></button>';
+    }).join('');
+  }
+
+  function confuseRows(question) {
+    var rows = question.options.filter(function (o) { return !o.correct; }).map(function (o) {
+      return '<div class="confuse-row"><b>' + esc(o.word.w) + '</b><span class="confuse-pos">' + esc(o.pos) + '</span>' + esc(o.word.common) + '</div>';
+    }).join('');
+    return '<div class="fb-confuse"><div class="fb-label" style="margin-bottom:6px">相近词 · 别背混了</div>' + rows + '</div>';
+  }
+
+  function highlightSentence(sentence, word) {
+    var raw = String(sentence || '');
+    if (!raw) return '';
+    var base = String(word || '').toLowerCase().replace(/[^a-z]/g, '');
+    if (!base) return esc(raw);
+    var variants = [base];
+    if (/y$/.test(base)) {
+      variants.push(base.slice(0, -1) + 'ied', base.slice(0, -1) + 'ies', base.slice(0, -1) + 'ily');
+    }
+    if (base === 'softdrink') variants.push('soft drink');
+    var re = new RegExp('\\b(' + variants.join('|') + '(?:s|es|ed|d|ing|ly)?)\\b', 'ig');
+    var out = '';
+    var last = 0;
+    var m;
+    while ((m = re.exec(raw))) {
+      out += esc(raw.slice(last, m.index));
+      out += '<mark class="ctx-word">' + esc(m[1]) + '</mark>';
+      last = re.lastIndex;
+    }
+    out += esc(raw.slice(last));
+    return out;
+  }
+
+  function blankSentence(sentence, word) {
+    var raw = String(sentence || '');
+    if (!raw) return '';
+    var base = String(word || '').toLowerCase().replace(/[^a-z]/g, '');
+    if (!base) return esc(raw);
+    var variants = [base];
+    if (/y$/.test(base)) {
+      variants.push(base.slice(0, -1) + 'ied', base.slice(0, -1) + 'ies', base.slice(0, -1) + 'ily');
+    }
+    if (base === 'softdrink') variants.push('soft drink');
+    var re = new RegExp('\\b(?:' + variants.join('|') + ')(?:s|es|ed|d|ing|ly)?\\b', 'ig');
+    var out = '';
+    var last = 0;
+    var m;
+    while ((m = re.exec(raw))) {
+      out += esc(raw.slice(last, m.index));
+      out += '<span class="ctx-blank">______</span>';
+      last = re.lastIndex;
+    }
+    out += esc(raw.slice(last));
+    return out;
+  }
+
+  function buildLearnQuestion() {
+    var s = ui.learn;
+    if (!s) return;
+    while (s.idx < s.queue.length) {
+      s.question = ZC.makeQuestion(s.deckId, s.queue[s.idx]);
+      s.answered = false;
+      s.chosen = -1;
+      if (s.question) return;
+      s.idx++;
+    }
+    s.done = true;
+    s.question = null;
+  }
+
+  function newLearnSession(deckId, queue, mode) {
+    ui.learn = {
+      deckId: deckId, queue: queue, idx: 0, total: queue.length, done: false,
+      mode: mode || 'new', question: null, answered: false, chosen: -1,
+      correct: 0, wrong: 0, hideWord: false
+    };
+    buildLearnQuestion();
+  }
+
   function ensureLearn() {
     var deck = ZC.getActiveDeck();
     if (!deck) { ui.learn = null; return; }
     if (ui.learn && ui.learn.deckId === deck.id) return;
     var queue = ZC.learnQueue(deck.id);
     if (queue.length) {
-      ui.learn = { deckId: deck.id, queue: queue, idx: 0, revealed: false, counts: [0, 0, 0], total: queue.length, done: false, mode: 'new' };
+      newLearnSession(deck.id, queue, 'new');
     } else {
-      ui.learn = { deckId: deck.id, queue: [], idx: 0, revealed: false, counts: [0, 0, 0], total: deck.words.length, done: true, mode: 'alllearned' };
+      ui.learn = {
+        deckId: deck.id, queue: [], idx: 0, total: deck.words.length, done: true,
+        mode: 'alllearned', question: null, answered: false, chosen: -1, correct: 0, wrong: 0, hideWord: false
+      };
     }
   }
 
@@ -310,26 +404,28 @@
     var queue = shuffleAll ? deck.words.map(function (w) { return w.k; }) : ZC.learnQueue(deckId);
     if (!queue.length) queue = deck.words.map(function (w) { return w.k; });
     if (shuffleAll) queue = U.shuffle(queue);
-    ui.learn = { deckId: deck.id, queue: queue, idx: 0, revealed: false, counts: [0, 0, 0], total: queue.length, done: false, mode: 'new' };
+    newLearnSession(deck.id, queue, 'new');
     ui.view = 'learn';
     render();
   }
 
   function learnDone(deck, s) {
-    var total = s.total || s.queue.length;
-    var doneCount = s.counts[0] + s.counts[1] + s.counts[2];
     var st = ZC.stats(deck.id);
     var isAllLearned = s.mode === 'alllearned';
+    var answered = s.correct + s.wrong;
+    var acc = answered ? Math.round((s.correct / answered) * 100) : 0;
     var title = isAllLearned ? '这个词单已经全部学过一遍' : '这一组学完啦！';
-    var desc = isAllLearned ? '可以继续复习错词，或者再完整过一遍、直接测试。' : '刚才的单词已经记录到学习进度，错词会自动进入错词本。';
+    var desc = isAllLearned ? '可以继续复习错词，或者再完整过一遍、直接测试。'
+      : '答错的词已经自动进入错词本，可以按记忆曲线复习。';
     return '<div class="session-wrap"><div class="done-card">' +
       '<div class="done-emoji">' + (isAllLearned ? '🌱' : '🎉') + '</div>' +
       '<h2>' + title + '</h2>' +
       '<p class="muted">' + desc + '</p>' +
       '<div class="done-stats">' +
-      '<div class="done-stat"><b>' + (isAllLearned ? st.learned : doneCount) + '</b><span>' + (isAllLearned ? '已学单词' : '本次学习') + '</span></div>' +
-      '<div class="done-stat"><b>' + (isAllLearned ? st.total : s.counts[2]) + '</b><span>' + (isAllLearned ? '词单总词数' : '认识') + '</span></div>' +
-      '<div class="done-stat"><b>' + (isAllLearned ? st.wrong : s.counts[0]) + '</b><span>' + (isAllLearned ? '错词' : '不认识') + '</span></div>' +
+      '<div class="done-stat"><b>' + (isAllLearned ? st.learned : answered) + '</b><span>' + (isAllLearned ? '已学单词' : '本次答题') + '</span></div>' +
+      '<div class="done-stat"><b>' + (isAllLearned ? st.total : s.correct) + '</b><span>' + (isAllLearned ? '词单总词数' : '答对') + '</span></div>' +
+      '<div class="done-stat"><b>' + (isAllLearned ? st.wrong : s.wrong) + '</b><span>' + (isAllLearned ? '错词' : '答错') + '</span></div>' +
+      (isAllLearned ? '' : '<div class="done-stat"><b>' + acc + '%</b><span>正确率</span></div>') +
       '</div>' +
       '<div class="row" style="justify-content:center">' +
       (st.wrong ? '<button class="btn danger" data-act="go" data-view="review">复习错词 (' + st.wrong + ')</button>' : '') +
@@ -350,65 +446,94 @@
     if (!s) return emptyState('📷', '还没有词单', '先导入单词，再开始学习。', '去导入', 'go', { view: 'import' });
     if (s.done) return learnDone(deck, s);
     if (s.idx >= s.queue.length) { s.done = true; return learnDone(deck, s); }
-    var key = s.queue[s.idx];
-    var w = ZC.getWord(deck.id, key);
-    if (!w) { s.idx++; return viewLearn(); }
+    if (!s.question) {
+      buildLearnQuestion();
+      if (!s.question) return learnDone(deck, s);
+    }
+    var q = s.question;
+    var w = q.word;
+    var last = s.idx === s.queue.length - 1;
+    var hideWord = !!s.hideWord && !s.answered;
 
-    var revealed = s.revealed;
-    var meaningHtml = revealed
-      ? '<div class="fc-body">' +
-        '<div class="meaning-box common"><span class="meaning-label">高考常考义</span><div class="meaning-text">' +
-        (w.common ? esc(w.common) : '<span class="muted">这个词还没有释义，点下方「编辑释义」补充～</span>') +
-        '</div></div>' +
-        (w.rare ? '<div class="meaning-box rare"><span class="meaning-label">生义 · 熟词生义</span><div class="meaning-text">' + esc(w.rare) + '</div></div>' : '') +
-        (w.ex ? '<div class="example-box"><div class="ex-en">' + esc(w.ex) + '</div>' +
-          (w.exCn ? '<div class="ex-cn">' + esc(w.exCn) + '</div>' : '') +
-          '<div class="ex-tools"><button class="btn-link" data-act="speak-text" data-text="' + esc(w.ex) + '">🔊 听例句</button></div></div>' : '') +
-        '<div class="fc-note"><button class="btn-link" data-act="edit-word" data-key="' + esc(key) + '">✏️ 编辑释义 / 补充自定义单词</button></div>' +
-        '</div>'
-      : '<div class="fc-body"><div class="fc-placeholder"><div class="ph-ico">👀</div>' +
-        '<div>先回忆一下它的意思</div><div class="muted">然后显示释义，看看有没有记对</div></div></div>';
+    var contextHtml;
+    if (w.ex) {
+      contextHtml = '<div class="context-box" id="learn-context">' +
+        '<div class="context-label">' + (hideWord ? '语境 · 根据句子猜单词，选出正确的词性与释义' : '语境 · 读句子，选出正确的词性与释义') + '</div>' +
+        '<div class="context-en">' + (hideWord ? blankSentence(w.ex, w.w) : highlightSentence(w.ex, w.w)) + '</div>' +
+        (s.answered && w.exCn ? '<div class="context-cn" id="context-cn"><span class="ctx-label">句子翻译</span>' + esc(w.exCn) + '</div>' : '') +
+        '</div>';
+    } else {
+      contextHtml = '<div class="context-box context-empty">' +
+        '<div class="context-label">这个词还没有例句</div>' +
+        '<div class="muted">根据词性和释义选出正确选项，也可以补充例句。</div>' +
+        '<button class="btn-link" style="margin-top:6px" data-act="edit-word" data-key="' + esc(w.key) + '">✏️ 编辑释义 / 补充例句</button></div>';
+    }
 
-    var actions = revealed
-      ? '<div class="fc-actions">' +
-        '<button class="btn danger" data-act="rate" data-rate="0">不认识 <span class="kbd">1</span></button>' +
-        '<button class="btn warn" data-act="rate" data-rate="1">有点模糊 <span class="kbd">2</span></button>' +
-        '<button class="btn ok" data-act="rate" data-rate="2">认识 <span class="kbd">3</span></button>' +
-        '</div>'
-      : '<div class="fc-actions"><button class="btn primary big" data-act="reveal">显示释义 <span class="kbd">Enter</span></button></div>';
+    var feedback = '';
+    if (s.answered) {
+      var ok = s.chosen === q.answerIdx;
+      feedback = '<div class="feedback ' + (ok ? 'correct' : 'wrong') + '" id="learn-feedback">' +
+        '<div class="fb-title">' + (ok ? '✅ 回答正确' : '❌ 答错了，正确答案已标出') + '</div>' +
+        '<div class="fb-line"><span class="fb-label">单词</span><b>' + esc(w.w) + '</b> <span class="muted">' + esc(w.ipa || '') + '</span> ' +
+        '<button class="icon-mini" data-act="speak-word" data-text="' + esc(w.w) + '">🔊</button></div>' +
+        (w.common ? '<div class="fb-line"><span class="fb-label">常考义</span>' + esc(w.common) + '</div>' : '') +
+        (w.rare ? '<div class="fb-line"><span class="fb-label">生义</span>' + esc(w.rare) + '</div>' : '') +
+        confuseRows(q) +
+        '<div class="fc-note"><button class="btn-link" data-act="edit-word" data-key="' + esc(w.key) + '">✏️ 编辑释义 / 补充例句</button></div>' +
+        '<div class="fb-actions">' +
+        '<button class="btn primary" data-act="learn-next">' + (last ? '查看结果' : '下一个') + ' <span class="kbd">Enter</span></button>' +
+        '</div></div>';
+    }
 
     var srcThumb = deck.image ? '<div class="source-figure" data-act="zoom-image" title="查看原图">' +
       '<img src="' + deck.image + '" alt="单词来源"><span>📷 来源：' + esc(deck.imageName || deck.name) + '（点击看大图）</span></div>' : '';
 
-    return '<div class="session-wrap view">' +
-      '<div class="session-head">' + progressTrack(s.idx, s.queue.length, s.idx + ' / ' + s.queue.length) +
-      '<span class="session-title">📖 学习</span></div>' +
-      '<div class="flashcard">' +
+    return '<div class="quiz-wrap view">' +
+      '<div class="quiz-head">' + progressTrack(s.idx, s.queue.length, '第 ' + (s.idx + 1) + ' / ' + s.queue.length + ' 个') +
+      '<span class="quiz-score">答对 <b>' + s.correct + '</b> · 答错 <b>' + s.wrong + '</b></span></div>' +
+      '<div class="quiz-card learn-card">' +
       '<div class="fc-top"><span class="fc-tag' + (w.cat === '熟词生义' ? ' rare' : '') + '">' + esc(w.bank ? w.cat : '未收录') + '</span>' +
-      '<span class="fc-index">#' + (s.idx + 1) + ' / ' + s.queue.length + '</span></div>' +
-      '<div class="fc-word' + (w.bank ? '' : ' unknown-word') + '">' + esc(w.w) + '</div>' +
-      '<div class="fc-ipa">' + esc(w.ipa || '/ — /') +
-      ' <button class="speak-btn" data-act="speak-word" title="朗读单词（空格）">🔊</button>' +
-      (w.pos ? '<span class="pos">' + esc(w.pos) + '</span>' : '') + '</div>' +
-      meaningHtml +
-      actions +
-      '<div class="kbd-hint">快捷键：<span class="kbd">空格</span> 发音 · <span class="kbd">Enter</span> 显示释义 · <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span> 选择认识程度</div>' +
+      '<span class="fc-tools">' +
+      (s.answered ? '' : '<button class="btn-link fc-hide-btn" data-act="learn-toggle-word">' + (s.hideWord ? '👁 显示单词' : '🙈 隐藏单词') + '</button>') +
+      '<span class="fc-index">#' + (s.idx + 1) + ' / ' + s.queue.length + '</span></span></div>' +
+      '<div class="q-word">' + (hideWord ? '<span class="word-hidden">••••</span>' : esc(w.w)) +
+      (hideWord ? '' : ' <button class="speak-btn" data-act="speak-word" data-text="' + esc(w.w) + '" title="朗读">🔊</button>') + '</div>' +
+      '<div class="q-ipa">' + (hideWord ? '/ — /' : esc(w.ipa || '/ — /')) +
+      (!hideWord && w.pos ? ' <span class="pos" style="font-family:var(--font);font-size:12.5px;color:var(--ink-3)">' + esc(w.pos) + '</span>' : '') + '</div>' +
+      contextHtml +
+      '<div class="options">' + renderMeaningOptions(q, s, 'learn-answer') + '</div>' +
+      feedback +
+      '<div class="kbd-hint">快捷键：<span class="kbd">1</span>–<span class="kbd">4</span> 选答案 · <span class="kbd">空格</span> 发音 · <span class="kbd">Enter</span> 下一个</div>' +
       '</div>' +
       srcThumb +
       '</div>';
   }
 
-  function rateLearn(rating) {
+  function answerLearn(idx) {    var s = ui.learn;
+    if (!s || s.answered || !s.question) return;
+    var q = s.question;
+    if (!q.options[idx]) return;
+    s.answered = true;
+    s.chosen = idx;
+    var ok = !!q.options[idx].correct;
+    if (ok) s.correct++; else s.wrong++;
+    ZC.rateLearn(s.deckId, q.key, ok ? 2 : 0);
+    render();
+    setTimeout(function () {
+      var el = $('#learn-feedback');
+      if (el && el.scrollIntoView) {
+        try { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { /* ignore */ }
+      }
+    }, 50);
+  }
+
+  function nextLearn() {
     var s = ui.learn;
-    if (!s || !s.deckId || s.idx >= s.queue.length) return;
-    var deck = ZC.getDeck(s.deckId);
-    if (!deck) return;
-    var key = s.queue[s.idx];
-    ZC.rateLearn(deck.id, key, rating);
-    s.counts[rating]++;
+    if (!s || !s.answered) return;
     s.idx++;
-    s.revealed = false;
-    if (s.idx >= s.queue.length) s.done = true;
+    s.question = null;
+    if (s.idx >= s.queue.length) { s.done = true; render(); return; }
+    buildLearnQuestion();
     render();
   }
 
@@ -449,25 +574,9 @@
       '<div class="q-ipa">' + esc(question.word.ipa || '') + '</div>' +
       '<div class="q-hint">下面 4 个选项都包含「词性 + 释义」，选出正确的那一个（其余 3 个是相近词的意思）</div>';
 
-    var optionsHtml = question.options.map(function (o, i) {
-      var cls = 'option option-meaning';
-      if (q.answered) {
-        if (o.correct) cls += ' correct';
-        else if (i === q.chosen) cls += ' wrong';
-        else cls += ' dim';
-      }
-      return '<button class="' + cls + '" data-act="quiz-answer" data-idx="' + i + '"' + (q.answered ? ' disabled' : '') + '>' +
-        '<span class="key">' + String.fromCharCode(65 + i) + '</span>' +
-        '<span class="option-body">' +
-        '<span class="opt-pos">' + esc(o.pos) + '</span>' +
-        '<span class="opt-text">' + esc(o.text) + '</span>' +
-        '</span></button>';
-    }).join('');
+    var optionsHtml = renderMeaningOptions(question, q, 'quiz-answer');
 
     var ok = q.answered && q.chosen === question.answerIdx;
-    var confuseHtml = question.options.filter(function (o) { return !o.correct; }).map(function (o) {
-      return '<div class="confuse-row"><b>' + esc(o.word.w) + '</b><span class="confuse-pos">' + esc(o.pos) + '</span>' + esc(o.word.common) + '</div>';
-    }).join('');
     var feedback = q.answered ? '<div class="feedback ' + (ok ? 'correct' : 'wrong') + '">' +
       '<div class="fb-title">' + (ok ? '✅ 回答正确' : '❌ 答错了，正确答案已标出') + '</div>' +
       '<div class="fb-line"><span class="fb-label">单词</span><b>' + esc(question.word.w) + '</b> <span class="muted">' + esc(question.word.ipa || '') + '</span> ' +
@@ -475,7 +584,7 @@
       (question.word.common ? '<div class="fb-line"><span class="fb-label">常考义</span>' + esc(question.word.common) + '</div>' : '') +
       (question.word.rare ? '<div class="fb-line"><span class="fb-label">生义</span>' + esc(question.word.rare) + '</div>' : '') +
       (question.word.ex ? '<div class="fb-line muted">' + esc(question.word.ex) + (question.word.exCn ? '（' + esc(question.word.exCn) + '）' : '') + '</div>' : '') +
-      '<div class="fb-confuse"><div class="fb-label" style="margin-bottom:6px">相近词 · 别背混了</div>' + confuseHtml + '</div>' +
+      confuseRows(question) +
       '<div class="fb-actions"><button class="btn primary" data-act="quiz-next">' + (last ? '查看结果' : '下一题') + ' <span class="kbd">Enter</span></button></div>' +
       '</div>' : '';
 
@@ -759,7 +868,7 @@
       '<button class="btn small ghost" data-act="speak-text" data-text="address appreciate vocabulary">试听</button></div></div>' +
       '<div class="setting-row"><div class="sr-label"><b>识词方式</b><span>' + esc(backendText) + '</span></div>' +
       '<div class="row"><button class="btn small primary" data-act="pick-image">上传图片识词</button></div></div>' +
-      '<div class="setting-row"><div class="sr-label"><b>内置词库</b><span>' + ZC.bank.length + ' 词 · 熟词生义 86 · 核心动词名词 86 · 高频抽象词 86 · 阅读高频 90</span></div>' +
+      '<div class="setting-row"><div class="sr-label"><b>内置词库</b><span>' + ZC.bank.length + ' 词 · 高考核心 3500+ · 精讲词条 348</span></div>' +
       '<button class="btn small ghost" data-act="go" data-view="import">去看看</button></div>' +
       '</div></div>' +
 
@@ -1352,11 +1461,14 @@
         });
         break;
       }
-      case 'reveal':
-        if (ui.learn) { ui.learn.revealed = true; render(); }
+      case 'learn-answer':
+        answerLearn(Number(el.getAttribute('data-idx')));
         break;
-      case 'rate':
-        rateLearn(Number(el.getAttribute('data-rate')));
+      case 'learn-toggle-word':
+        if (ui.learn) { ui.learn.hideWord = !ui.learn.hideWord; render(); }
+        break;
+      case 'learn-next':
+        nextLearn();
         break;
       case 'speak-word': {
         var text = el.getAttribute('data-text');
@@ -1541,12 +1653,13 @@
       if (s.idx >= s.queue.length) return;
       if (e.key === ' ') {
         e.preventDefault();
-        var w = ZC.getWord(s.deckId, s.queue[s.idx]);
+        if (s.hideWord && !s.answered) return;
+        var w = s.question ? s.question.word : (ZC.getWord(s.deckId, s.queue[s.idx]) || null);
         if (w) ZC.speak(w.w);
-      } else if (e.key === 'Enter') {
-        if (!s.revealed) { s.revealed = true; render(); }
-      } else if (s.revealed && ['1', '2', '3'].indexOf(e.key) !== -1) {
-        rateLearn(Number(e.key) - 1);
+      } else if (!s.answered && ['1', '2', '3', '4'].indexOf(e.key) !== -1) {
+        answerLearn(Number(e.key) - 1);
+      } else if (s.answered && e.key === 'Enter') {
+        nextLearn();
       }
       return;
     }
@@ -1655,7 +1768,7 @@
     var lastAutoKey = '';
     setInterval(function () {
       if (!ZC.settings().autoSpeak) { lastAutoKey = ''; return; }
-      if (ui.view !== 'learn' || !ui.learn || ui.learn.done || ui.learn.revealed) { lastAutoKey = ''; return; }
+      if (ui.view !== 'learn' || !ui.learn || ui.learn.done || ui.learn.answered || ui.learn.hideWord) { lastAutoKey = ''; return; }
       var s = ui.learn;
       if (s.idx >= s.queue.length) return;
       var sig = s.deckId + ':' + s.idx;

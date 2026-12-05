@@ -738,6 +738,67 @@ textarea { resize: vertical; min-height: 96px; line-height: 1.7; }
   line-height: 1.55;
 }
 .q-hint { color: var(--ink-3); font-size: 12.5px; margin-top: 8px; }
+.context-box {
+  margin: 14px 0 18px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--blue-soft);
+  background: var(--blue-soft);
+  animation: revealIn 0.3s var(--ease) both;
+}
+.context-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: var(--blue);
+  margin-bottom: 6px;
+}
+.context-en {
+  font-family: var(--font-word);
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--ink);
+}
+.context-en .ctx-word {
+  background: var(--primary-soft-2);
+  color: var(--primary-ink);
+  padding: 0 3px;
+  border-radius: 5px;
+  font-weight: 700;
+}
+.context-cn {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed color-mix(in srgb, var(--blue) 30%, transparent);
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-2);
+  animation: revealIn 0.3s var(--ease) both;
+}
+.context-cn .ctx-label {
+  font-weight: 800;
+  font-size: 11px;
+  color: var(--ink-3);
+  margin-right: 6px;
+}
+.context-empty {
+  border-color: var(--line);
+  background: var(--card-soft);
+}
+.learn-card .fc-top { margin-bottom: 8px; }
+.learn-card .q-ipa { margin-bottom: 0; }
+.fc-tools { display: flex; align-items: center; gap: 10px; }
+.fc-hide-btn { font-size: 12px; white-space: nowrap; }
+.word-hidden { letter-spacing: 7px; color: var(--ink-3); }
+.ctx-blank {
+  display: inline-block;
+  min-width: 5.2em;
+  height: 1em;
+  margin: 0 3px;
+  vertical-align: -2px;
+  border-bottom: 2px solid var(--blue);
+  opacity: 0.65;
+}
 .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .option {
   display: flex;

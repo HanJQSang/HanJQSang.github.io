@@ -10,7 +10,7 @@
   var DAY = 24 * 60 * 60 * 1000;
 
   /* ------------------------- 词库 ------------------------- */
-  var CAT = { A: '熟词生义', B: '核心动词名词', C: '高频抽象词', D: '阅读高频' };
+  var CAT = { A: '熟词生义', B: '核心动词名词', C: '高频抽象词', D: '阅读高频', G: '高考核心3500' };
   var bank = (window.WORDBANK || []).map(function (e) {
     return {
       w: e.w, ipa: e.ipa, pos: e.pos, common: e.common, rare: e.rare,
@@ -21,6 +21,24 @@
   bank.forEach(function (e) { bankMap.set(e.w.toLowerCase(), e); });
   ZC.bank = bank;
   ZC.bankMap = bankMap;
+
+  // 相近词检索用的轻量索引（避免每道题对 3700 词全量计算编辑距离）
+  var bankByInitial = new Map();
+  var bankByPos = new Map();
+  var bankByCat = new Map();
+  bank.forEach(function (e) {
+    var ini = e.w.charAt(0).toLowerCase();
+    if (!bankByInitial.has(ini)) bankByInitial.set(ini, []);
+    bankByInitial.get(ini).push(e);
+  });
+  bank.forEach(function (e) {
+    var p = e.pos || '词';
+    var c = e.cat || '高考核心3500';
+    if (!bankByPos.has(p)) bankByPos.set(p, []);
+    bankByPos.get(p).push(e);
+    if (!bankByCat.has(c)) bankByCat.set(c, []);
+    bankByCat.get(c).push(e);
+  });
 
   /* ------------------------- 停用词 ------------------------- */
   var STOP = new Set(
@@ -39,8 +57,8 @@
 
   /* ------------------------- 词形还原 ------------------------- */
   var IRREGULAR = {
-    was: 'be', were: 'be', been: 'be', am: 'be', is: 'be', are: 'be',
-    went: 'go', gone: 'go', did: 'do', done: 'do', has: 'have', had: 'have',
+    was: 'be', were: 'be', been: 'be', being: 'be', am: 'be', is: 'be', are: 'be',
+    went: 'go', goes: 'go', gone: 'go', doing: 'do', did: 'do', done: 'do', has: 'have', had: 'have',
     made: 'make', took: 'take', taken: 'take', came: 'come', saw: 'see', seen: 'see',
     got: 'get', gotten: 'get', said: 'say', found: 'find', thought: 'think',
     knew: 'know', known: 'know', gave: 'give', given: 'give', left: 'leave',
@@ -52,25 +70,30 @@
     forgot: 'forget', forgotten: 'forget', lay: 'lie', lain: 'lie', led: 'lead',
     lost: 'lose', paid: 'pay', rose: 'rise', risen: 'rise', sent: 'send', sold: 'sell',
     spent: 'spend', taught: 'teach', threw: 'throw', thrown: 'throw',
-    understood: 'understand', wore: 'wear', worn: 'wear', won: 'win'
+    understood: 'understand', wore: 'wear', worn: 'wear', won: 'win',
+    children: 'child', men: 'man', women: 'woman', feet: 'foot', teeth: 'tooth', mice: 'mouse'
   };
 
   function lemmaCandidates(w) {
     var out = [];
-    function add(x) { if (x && x.length >= 2 && out.indexOf(x) === -1) out.push(x); }
+    function add(x, derived) {
+      if (!x || x.length < 2) return;
+      if (derived && x.length < 3) return;
+      if (out.indexOf(x) === -1) out.push(x);
+    }
     add(IRREGULAR[w]);
     add(w);
-    if (w.slice(-3) === 'ies') add(w.slice(0, -3) + 'y');
-    if (w.slice(-3) === 'ied') add(w.slice(0, -3) + 'y');
-    if (w.slice(-2) === 'es') add(w.slice(0, -2));
-    if (w.slice(-1) === 's') add(w.slice(0, -1));
-    if (w.slice(-2) === 'ed') { add(w.slice(0, -2)); add(w.slice(0, -1)); }
-    if (w.slice(-3) === 'ing') { add(w.slice(0, -3)); add(w.slice(0, -3) + 'e'); }
-    if (w.slice(-2) === 'ly') add(w.slice(0, -2));
-    if (w.slice(-2) === 'er') { add(w.slice(0, -2)); add(w.slice(0, -1)); }
-    if (w.slice(-3) === 'est') { add(w.slice(0, -3)); add(w.slice(0, -2)); }
+    if (w.slice(-3) === 'ies') add(w.slice(0, -3) + 'y', true);
+    if (w.slice(-3) === 'ied') add(w.slice(0, -3) + 'y', true);
+    if (w.slice(-2) === 'es') add(w.slice(0, -2), true);
+    if (w.slice(-1) === 's') add(w.slice(0, -1), true);
+    if (w.slice(-2) === 'ed') { add(w.slice(0, -2), true); add(w.slice(0, -1), true); }
+    if (w.slice(-3) === 'ing') { add(w.slice(0, -3), true); add(w.slice(0, -3) + 'e', true); }
+    if (w.slice(-2) === 'ly') add(w.slice(0, -2), true);
+    if (w.slice(-2) === 'er') { add(w.slice(0, -2), true); add(w.slice(0, -1), true); }
+    if (w.slice(-3) === 'est') { add(w.slice(0, -3), true); add(w.slice(0, -2), true); }
     var m = w.match(/([a-z])\1(ed|ing|er|est)$/);
-    if (m) add(w.slice(0, -(m[2].length + 2)));
+    if (m) add(w.slice(0, -(m[2].length + 2)), true);
     return out;
   }
 
@@ -727,7 +750,7 @@
   };
 
   /* ------------------------- 测试题（4 个选项：词性 + 释义） ------------------------- */
-  var POS_RE = /^\s*((?:v|n|adj|adv|prep|pron|conj|num|interj|aux)\.(?:\s*&\s*(?:v|n|adj|adv)\.)?)/i;
+  var POS_RE = /^\s*((?:(?:interj|modal|prep|pron|conj|art|aux|adv|adj|num|vi|vt|int|ad|a|v|n)\.(?:\s*[&/]\s*)?)+)/i;
 
   function stripPos(text) {
     var s = String(text || '').trim();
@@ -818,26 +841,62 @@
     return pool;
   }
 
+  function hashStr(s) {
+    var h = 0;
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+    return Math.abs(h);
+  }
+  function rotateSample(list, seed, count) {
+    if (!list || !list.length) return [];
+    var start = hashStr(String(seed || '')) % list.length;
+    var out = [];
+    var n = Math.min(count, list.length);
+    for (var i = 0; i < n; i++) out.push(list[(start + i) % list.length]);
+    return out;
+  }
+  // 只取「首字母相同 + 同词性 + 同分类」的候选，避免对 3700 词全量算相似度
+  function candidateWords(target) {
+    var out = [];
+    var seen = {};
+    function add(w) {
+      if (!w || !w.common || w.w === target.w) return;
+      var k = w.w.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = 1;
+      out.push(w);
+    }
+    var ini = String(target.w || '').charAt(0).toLowerCase();
+    (bankByInitial.get(ini) || []).forEach(add);
+    rotateSample(bankByPos.get(wordPos(target)) || [], target.w, 120).forEach(add);
+    rotateSample(bankByCat.get(target.cat) || [], target.w, 80).forEach(add);
+    if (out.length < 60) rotateSample(bank, target.w, 220).forEach(add);
+    return out;
+  }
+
+  var scoredCache = new Map();
+  function scoredCandidates(target) {
+    var cacheKey = target.w + '|' + wordPos(target) + '|' + String(target.common || '').slice(0, 24);
+    if (scoredCache.has(cacheKey)) return scoredCache.get(cacheKey);
+    var scored = candidateWords(target).map(function (w) {
+      return { w: w, score: similarityScore(target, w) };
+    });
+    scored.sort(function (a, b) { return b.score - a.score; });
+    if (scoredCache.size > 400) scoredCache.clear();
+    scoredCache.set(cacheKey, scored);
+    return scored;
+  }
+
   // 最相近的候选词（用于出干扰项 / 展示易混词）
   ZC.similarWords = function (key, n) {
     var target = findBank(key);
     if (!target) return [];
-    var pool = quizPool(null).filter(function (w) {
-      return w.w !== target.w && w.common && w.common !== target.common;
-    });
-    var scored = pool.map(function (w) { return { w: w, score: similarityScore(target, w) }; });
-    scored.sort(function (a, b) { return b.score - a.score; });
-    return scored.slice(0, n || 5).map(function (x) { return x.w; });
+    return scoredCandidates(target).slice(0, n || 5).map(function (x) { return x.w; });
   };
 
   function makeQuestion(deckId, key) {
     var target = ZC.getWord(deckId, key);
     if (!target || !target.common) return null;
-    var pool = quizPool(deckId).filter(function (w) {
-      return w.w !== target.w && w.common && optionText(w) !== optionText(target);
-    });
-    var scored = pool.map(function (w) { return { w: w, score: similarityScore(target, w) }; });
-    scored.sort(function (a, b) { return b.score - a.score; });
+    var scored = scoredCandidates(target);
     var top = scored.slice(0, Math.min(14, scored.length));
     shuffle(top); // 在相近词范围里随机，每次选项不同
     var used = {};
@@ -851,11 +910,11 @@
       distractors.push({ word: w, pos: wordPos(w), text: optionText(w), full: w.common, correct: false });
     }
     if (distractors.length < 3) {
-      var rest = shuffle(pool);
+      var rest = rotateSample(bank, target.w + 'fallback', 300);
       for (var j = 0; j < rest.length && distractors.length < 3; j++) {
         var w2 = rest[j];
         var k2 = optionKey(w2);
-        if (used[k2]) continue;
+        if (used[k2] || w2.w === target.w) continue;
         used[k2] = 1;
         distractors.push({ word: w2, pos: wordPos(w2), text: optionText(w2), full: w2.common, correct: false });
       }
