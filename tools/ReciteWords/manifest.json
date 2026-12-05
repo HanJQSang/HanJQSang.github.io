@@ -1,0 +1,25 @@
+{
+  "name": "斩词 · 高考英语单词记忆",
+  "short_name": "斩词",
+  "description": "拍照识词，背高考英语单词：音标、发音、高考常考义、熟词生义，四选一测试与错词复习，学习进度保存在本机。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f3",
+  "theme_color": "#12a150",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
