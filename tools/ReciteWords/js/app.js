@@ -167,40 +167,55 @@
     return tip;
   }
 
+  function builtinRow(type) {
+    var entries = ZC.getBuiltinEntries(type);
+    var total = entries.length;
+    var deck = ZC.findBuiltinDeck(type);
+    var st = deck ? ZC.stats(deck.id) : { learned: 0, wrong: 0, due: 0, mastered: 0 };
+    var learned = Math.min(st.learned || 0, total);
+    var remaining = deck ? ZC.learnQueue(deck.id).length : total;
+    var pct = total ? Math.round((learned / total) * 100) : 0;
+    var isC6 = type === 'cet6';
+    var label = remaining > 0
+      ? '学习下一组（' + Math.min(20, remaining) + ' 词）'
+      : (st.wrong ? '复习错词' : '再学一遍（20 词）');
+    return '<div class="wordbook-row">' +
+      '<div class="wordbook-top">' +
+      '<div class="wordbook-title">' + (isC6 ? '🎓 六级词汇' : '📘 高考 3500 词') +
+      '<span class="muted">' + total + ' 词</span></div>' +
+      '<button class="btn primary builtin-cta" data-act="builtin-learn" data-type="' + type + '">' + esc(label) + '</button>' +
+      '</div>' +
+      '<div class="mini-track" style="margin-top:10px"><div class="mini-fill" style="width:' + pct + '%"></div></div>' +
+      '<div class="builtin-meta">' +
+      '<span>已学 <b>' + learned + '</b> / ' + total + '</span>' +
+      '<span>未学 <b>' + remaining + '</b></span>' +
+      '<span>错词 <b>' + (st.wrong || 0) + '</b></span>' +
+      (st.due ? '<span class="due">待复习 <b>' + st.due + '</b></span>' : '') +
+      '</div>' +
+      '<div class="row" style="margin-top:10px">' +
+      '<button class="btn small ghost" data-act="builtin-review" data-type="' + type + '">🔁 错词复习</button>' +
+      '<button class="btn small ghost" data-act="go" data-view="stats">📊 查看统计</button>' +
+      (learned ? '<button class="btn small ghost" data-act="builtin-reset" data-type="' + type + '">重置进度</button>' : '') +
+      '</div></div>';
+  }
+
   function viewImport() {
     var deck = ZC.getActiveDeck();
     var selectedCount = ui.importWords.filter(function (x) { return x.selected; }).length;
     var bankCount = ui.importWords.filter(function (x) { return x.bank; }).length;
     var decks = ZC.getDecks();
 
-    var builtinDeck = ZC.findBuiltinDeck();
-    var builtinStats = builtinDeck ? ZC.stats(builtinDeck.id) : { total: ZC.bank.length, learned: 0, wrong: 0, due: 0, mastered: 0 };
-    var builtinPct = builtinStats.total ? Math.round((builtinStats.learned / builtinStats.total) * 100) : 0;
-    var builtinRemaining = builtinDeck ? ZC.learnQueue(builtinDeck.id).length : ZC.bank.length;
-    var builtinLabel = builtinRemaining > 0
-      ? '学习下一组（' + Math.min(20, builtinRemaining) + ' 词）'
-      : (builtinStats.wrong ? '复习错词' : '再学一遍（20 词）');
     var builtinPanel = '<div class="panel builtin-panel">' +
       '<div class="builtin-head">' +
       '<div class="builtin-ico">📚</div>' +
       '<div class="builtin-copy">' +
-      '<h2>内置词书 · 高考必背 3500 词 <span class="muted">共 ' + ZC.bank.length + ' 词</span></h2>' +
-      '<p class="hint">不想拍照？直接学内置词库。每 20 词一组，四选一 + 语境例句 + 错词复习，进度自动保存。</p>' +
+      '<h2>内置词书 <span class="muted">不用拍照，直接背</span></h2>' +
+      '<p class="hint">高考核心词 + 六级词汇，每 20 词一组；四选一 + 语境例句，进度自动保存。</p>' +
       '</div>' +
-      '<button class="btn primary builtin-cta" data-act="builtin-learn">' + esc(builtinLabel) + '</button>' +
       '</div>' +
-      '<div class="mini-track" style="margin-top:14px"><div class="mini-fill" style="width:' + builtinPct + '%"></div></div>' +
-      '<div class="builtin-meta">' +
-      '<span>已学 <b>' + builtinStats.learned + '</b> / ' + builtinStats.total + '</span>' +
-      '<span>未学 <b>' + builtinRemaining + '</b></span>' +
-      '<span>错词 <b>' + builtinStats.wrong + '</b></span>' +
-      (builtinStats.due ? '<span class="due">待复习 <b>' + builtinStats.due + '</b></span>' : '') +
-      '</div>' +
-      '<div class="row" style="margin-top:14px">' +
-      '<button class="btn ghost" data-act="builtin-review">🔁 错词复习</button>' +
-      '<button class="btn ghost" data-act="go" data-view="stats">📊 查看统计</button>' +
-      (builtinStats.learned ? '<button class="btn ghost" data-act="builtin-reset">重置词书进度</button>' : '') +
-      '</div></div>';
+      builtinRow('gk') +
+      builtinRow('cet6') +
+      '</div>';
 
     var status = ui.ocrStatus || { kind: 'idle' };
     var statusHtml = '';
@@ -317,7 +332,7 @@
         '<button class="btn ghost" data-act="go" data-view="quiz">去测试</button>' +
         '<button class="btn ghost" data-act="go" data-view="review">错词复习</button></div></div></div>' : '') +
       deckQuick +
-      '<p class="hint" style="text-align:center;margin-top:20px">内置 ' + ZC.bank.length + ' 个高考核心词（覆盖高考必背 3500 词），其中 348 个为精讲词条（含熟词生义、例句）。学习进度自动保存在本机浏览器。</p>' +
+      '<p class="hint" style="text-align:center;margin-top:20px">内置 ' + ZC.getBuiltinEntries('gk').length + ' 个高考核心词 + ' + ZC.getBuiltinEntries('cet6').length + ' 个六级词汇；含音标、释义、例句、动词变形与名词复数。学习进度自动保存在本机浏览器。</p>' +
       '</div>';
   }
 
@@ -342,6 +357,24 @@
       return '<div class="confuse-row"><b>' + esc(o.word.w) + '</b><span class="confuse-pos">' + esc(o.pos) + '</span>' + esc(o.word.common) + '</div>';
     }).join('');
     return '<div class="fb-confuse"><div class="fb-label" style="margin-bottom:6px">相近词 · 别背混了</div>' + rows + '</div>';
+  }
+
+  function wordFormsText(w) {
+    if (!w) return '';
+    var parts = [];
+    if (w.vf) {
+      [['past', '过去式'], ['pp', '过去分词'], ['ing', '现在分词'], ['s', '第三人称单数']].forEach(function (pair) {
+        if (w.vf[pair[0]]) parts.push(pair[1] + ' ' + w.vf[pair[0]]);
+      });
+    }
+    if (w.pl) parts.push('复数 ' + w.pl);
+    return parts.join(' · ');
+  }
+
+  function wordFormsHtml(w, cls) {
+    var t = wordFormsText(w);
+    if (!t) return '';
+    return '<div class="' + (cls || 'q-forms') + '"><span class="qf-label">词形</span><span>' + esc(t) + '</span></div>';
   }
 
   function highlightSentence(sentence, word) {
@@ -417,6 +450,22 @@
     var deck = ZC.getActiveDeck();
     if (!deck) { ui.learn = null; return; }
     if (ui.learn && ui.learn.deckId === deck.id) return;
+    if (deck.builtin) {
+      var btype = deck.builtinType || (String(deck.name).indexOf('六级') !== -1 ? 'cet6' : 'gk');
+      var bqueue = ZC.learnQueue(deck.id);
+      if (bqueue.length) {
+        newLearnSession(deck.id, bqueue.slice(0, 20), 'builtin');
+        ui.learn.builtin = true;
+        ui.learn.builtinType = btype;
+      } else {
+        ui.learn = {
+          deckId: deck.id, queue: [], idx: 0, total: deck.words.length, done: true,
+          mode: 'alllearned', question: null, answered: false, chosen: -1, correct: 0, wrong: 0, hideWord: false,
+          builtin: true, builtinType: btype
+        };
+      }
+      return;
+    }
     var queue = ZC.learnQueue(deck.id);
     if (queue.length) {
       newLearnSession(deck.id, queue, 'new');
@@ -439,8 +488,9 @@
     render();
   }
 
-  function startBuiltinLearn() {
-    var deck = ZC.ensureBuiltinDeck();
+  function startBuiltinLearn(type) {
+    type = type === 'cet6' ? 'cet6' : 'gk';
+    var deck = ZC.ensureBuiltinDeck(type);
     if (!deck) { toast('内置词书创建失败，请重试', 'error'); return; }
     ZC.setActiveDeck(deck.id);
     var queue = ZC.learnQueue(deck.id);
@@ -452,6 +502,7 @@
       newLearnSession(deck.id, all, 'builtin-relearn');
     }
     ui.learn.builtin = true;
+    ui.learn.builtinType = type;
     ui.view = 'learn';
     render();
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { /* ignore */ }
@@ -460,24 +511,25 @@
   function learnDone(deck, s) {
     var st = ZC.stats(deck.id);
     var isAllLearned = s.mode === 'alllearned';
-    var isBuiltin = s.mode === 'builtin' || s.mode === 'builtin-relearn';
+    var isBuiltin = s.mode === 'builtin' || s.mode === 'builtin-relearn' || !!s.builtin;
+    var builtinType = s.builtinType || deck.builtinType || (String(deck.name).indexOf('六级') !== -1 ? 'cet6' : 'gk');
     var remaining = isBuiltin ? ZC.learnQueue(deck.id).length : 0;
     var answered = s.correct + s.wrong;
     var acc = answered ? Math.round((s.correct / answered) * 100) : 0;
     var title = isAllLearned ? '这个词单已经全部学过一遍' : '这一组学完啦！';
     var desc = isAllLearned ? '可以继续复习错词，或者再完整过一遍、直接测试。'
       : (isBuiltin
-        ? '本组已记录到内置词书进度' + (remaining ? '，还剩 ' + remaining + ' 词，可以继续下一组。' : '，整本词书已经学完一遍，可以复习错词或再学一遍。')
+        ? '本组已记录到' + (builtinType === 'cet6' ? '六级词书' : '高考词书') + '进度' + (remaining ? '，还剩 ' + remaining + ' 词，可以继续下一组。' : '，整本书已经学完一遍，可以复习错词或再学一遍。')
         : '答错的词已经自动进入错词本，可以按记忆曲线复习。');
     var buttons = '';
     if (isBuiltin) {
       if (remaining > 0) {
-        buttons += '<button class="btn primary" data-act="builtin-learn">继续下一组（' + Math.min(20, remaining) + ' 词）</button>';
+        buttons += '<button class="btn primary" data-act="builtin-learn" data-type="' + builtinType + '">继续下一组（' + Math.min(20, remaining) + ' 词）</button>';
       } else {
-        buttons += '<button class="btn primary" data-act="builtin-learn">再学一遍（20 词）</button>';
+        buttons += '<button class="btn primary" data-act="builtin-learn" data-type="' + builtinType + '">再学一遍（20 词）</button>';
       }
       buttons += '<button class="btn ghost" data-act="go" data-view="import">回到词书</button>';
-      if (st.wrong) buttons += '<button class="btn danger" data-act="builtin-review">复习错词 (' + st.wrong + ')</button>';
+      if (st.wrong) buttons += '<button class="btn danger" data-act="builtin-review" data-type="' + builtinType + '">复习错词 (' + st.wrong + ')</button>';
       buttons += '<button class="btn ghost" data-act="start-quiz">测试本组</button>';
     } else {
       buttons += (st.wrong ? '<button class="btn danger" data-act="go" data-view="review">复习错词 (' + st.wrong + ')</button>' : '') +
@@ -502,10 +554,11 @@
   function learnEmptyState() {
     return '<div class="empty-state">' +
       '<div class="es-emoji">📚</div>' +
-      '<h2>还没有词单，先学内置 3500 词？</h2>' +
-      '<p>可以直接学习内置的高考 3500 词书，也可以拍照 / 上传自己的单词表导入。</p>' +
+      '<h2>先选一本内置词书开始？</h2>' +
+      '<p>可以直接学习内置的高考 3500 词 / 六级词汇，也可以拍照 / 上传自己的单词表导入。</p>' +
       '<div class="row" style="justify-content:center">' +
-      '<button class="btn primary" data-act="builtin-learn">📖 学习内置 3500 词</button>' +
+      '<button class="btn primary" data-act="builtin-learn" data-type="gk">📘 学习高考 3500 词</button>' +
+      '<button class="btn ok" data-act="builtin-learn" data-type="cet6">🎓 学习六级词汇</button>' +
       '<button class="btn ghost" data-act="go" data-view="import">📷 拍照 / 上传单词表</button>' +
       '</div></div>';
   }
@@ -549,6 +602,7 @@
         '<div class="fb-line"><span class="fb-label">单词</span><b>' + esc(w.w) + '</b> <span class="muted">' + esc(w.ipa || '') + '</span> ' +
         '<button class="icon-mini" data-act="speak-word" data-text="' + esc(w.w) + '">🔊</button></div>' +
         (w.common ? '<div class="fb-line"><span class="fb-label">常考义</span>' + esc(w.common) + '</div>' : '') +
+        (wordFormsText(w) ? '<div class="fb-line"><span class="fb-label">词形</span>' + esc(wordFormsText(w)) + '</div>' : '') +
         (w.rare ? '<div class="fb-line"><span class="fb-label">生义</span>' + esc(w.rare) + '</div>' : '') +
         confuseRows(q) +
         '<div class="fc-note"><button class="btn-link" data-act="edit-word" data-key="' + esc(w.key) + '">✏️ 编辑释义 / 补充例句</button></div>' +
@@ -572,6 +626,7 @@
       (hideWord ? '' : ' <button class="speak-btn" data-act="speak-word" data-text="' + esc(w.w) + '" title="朗读">🔊</button>') + '</div>' +
       '<div class="q-ipa">' + (hideWord ? '/ — /' : esc(w.ipa || '/ — /')) +
       (!hideWord && w.pos ? ' <span class="pos" style="font-family:var(--font);font-size:12.5px;color:var(--ink-3)">' + esc(w.pos) + '</span>' : '') + '</div>' +
+      (hideWord ? '' : wordFormsHtml(w)) +
       contextHtml +
       '<div class="options">' + renderMeaningOptions(q, s, 'learn-answer') + '</div>' +
       feedback +
@@ -833,6 +888,7 @@
       '<div class="fc-ipa">' + esc(w.ipa || '/ — /') +
       ' <button class="speak-btn" data-act="speak-word" title="朗读">🔊</button>' +
       (w.pos ? '<span class="pos">' + esc(w.pos) + '</span>' : '') + '</div>' +
+      wordFormsHtml(w, 'fc-forms') +
       body + actions +
       '<div class="kbd-hint">快捷键：<span class="kbd">空格</span> 发音 · <span class="kbd">Enter</span> 显示释义 · <span class="kbd">1</span> 没想起来 · <span class="kbd">2</span> 记住了' +
       (s.revealed ? ' · 记住后 ' + nextInterval + ' 天后再复习' : '') + '</div>' +
@@ -1340,14 +1396,15 @@
     }).then(function (res) {
       var list = ZC.buildImportList(res.text || '');
       ui.importWords = list;
-      ui.showUnknown = false;
+      ui.showUnknown = list.length > 20;
       ui.importText = res.text || '';
       var bankN = list.filter(function (x) { return x.bank; }).length;
+      var unknownN = list.length - bankN;
       if (list.length) {
         ui.ocrStatus = {
           kind: 'ok',
-          text: '识别完成：找到 ' + list.length + ' 个可背单词（' + bankN + ' 个词库已收录）',
-          sub: '可以点选/取消单词，也可以直接开始学习。'
+          text: '识别完成：找到 ' + list.length + ' 个英文单词（' + bankN + ' 个词库已收录' + (unknownN ? '，' + unknownN + ' 个未收录' : '') + '）',
+          sub: unknownN ? '未收录的词可以点「显示未收录候选」查看，勾选后在学习时补充释义。' : '可以点选/取消单词，也可以直接开始学习。'
         };
         toast('识别到 ' + list.length + ' 个单词', 'ok');
       } else {
@@ -1509,27 +1566,33 @@
         go('learn');
         break;
       }
-      case 'builtin-learn':
-        startBuiltinLearn();
+      case 'builtin-learn': {
+        var learnType = el.getAttribute('data-type') === 'cet6' ? 'cet6' : 'gk';
+        startBuiltinLearn(learnType);
         break;
+      }
       case 'builtin-review': {
-        var bd = ZC.ensureBuiltinDeck();
+        var revType = el.getAttribute('data-type') === 'cet6' ? 'cet6' : 'gk';
+        var bd = ZC.ensureBuiltinDeck(revType);
         if (!bd) { toast('内置词书创建失败', 'error'); break; }
         ZC.setActiveDeck(bd.id);
         ui.learn = null; ui.quiz = null; ui.reviewSession = null;
         go('review');
         break;
       }
-      case 'builtin-reset':
-        openConfirm('重置内置词书进度', '将清空内置 3500 词书的所有学习记录、错词和复习计划，单词本身保留。确定继续吗？', '重置进度', function () {
-          var bd = ZC.findBuiltinDeck();
-          if (bd) ZC.resetDeckProgress(bd.id);
+      case 'builtin-reset': {
+        var resetType = el.getAttribute('data-type') === 'cet6' ? 'cet6' : 'gk';
+        var bookName = resetType === 'cet6' ? '六级词汇' : '高考 3500 词';
+        openConfirm('重置「' + bookName + '」进度', '将清空这本词书的所有学习记录、错词和复习计划，单词本身保留。确定继续吗？', '重置进度', function () {
+          var bd2 = ZC.findBuiltinDeck(resetType);
+          if (bd2) ZC.resetDeckProgress(bd2.id);
           ui.learn = null; ui.quiz = null; ui.reviewSession = null;
           closeModal();
-          toast('内置词书进度已重置');
+          toast('词书进度已重置');
           render();
         });
         break;
+      }
       case 'demo':
         loadDemo();
         break;

@@ -57,7 +57,7 @@
   var progressSpan = 0.33;
 
   /* 识词的两套 Tesseract 参数：单词表/整块文本 vs 稀疏文字，取匹配词库更多的结果 */
-  var WHITELIST = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'-";
+  var WHITELIST = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'- ";
   var PROFILES = [
     {
       name: '整块排版',
@@ -335,6 +335,23 @@
     }
   }
 
+  /* 用 Tesseract 词级置信度清洗结果：去掉页眉/水印/中文误识产生的乱码词，保留真实英文单词 */
+  function cleanRecognizedText(words, fallbackText) {
+    if (!Array.isArray(words) || !words.length) return fallbackText;
+    var out = [];
+    words.forEach(function (w) {
+      var t = String(w.text || '').replace(/^[^A-Za-z]+|[^A-Za-z'’-]+$/g, '');
+      if (!t || !/^[A-Za-z][A-Za-z'’-]*$/.test(t)) return;
+      if (!/[aeiouy]/i.test(t)) return; // 无元音的基本是乱码（除极少数缩写）
+      var isLower = /[a-z]/.test(t) && !/[A-Z]/.test(t);
+      var conf = typeof w.confidence === 'number' ? w.confidence : 100;
+      // 低置信的大写/混合大小写 token 多为中文页眉、水印、编号被错误转写
+      if (!isLower && conf < 50) return;
+      out.push(t);
+    });
+    return out.length ? out.join(' ') : fallbackText;
+  }
+
   function withTimeout(promise, ms, label) {
     return new Promise(function (resolve, reject) {
       var timer = setTimeout(function () {
@@ -376,10 +393,11 @@
               var text = (result && result.data && result.data.text) || '';
               if (!text.trim()) continue;
               var score = scoreText(text);
+              var words = (result && result.data && Array.isArray(result.data.words)) ? result.data.words : [];
               if (!best ||
                 score.bank > best.bank ||
                 (score.bank === best.bank && score.total > best.total)) {
-                best = { text: text, score: score, profile: profile.name };
+                best = { text: text, score: score, profile: profile.name, words: words };
               }
             } catch (ePass) {
               lastErr = ePass;
@@ -390,7 +408,12 @@
             throw ocrError('没有从图片里识别到英文单词。试试更清晰、正对拍摄的照片，或直接用「粘贴文本」导入。', 'NO_TEXT');
           }
           if (onProgress) onProgress(0.98, '识别完成，正在提取单词…', true);
-          return { text: best.text, engine: engine.name + ' · ' + best.profile, backend: 'cdn' };
+          return {
+            text: cleanRecognizedText(best.words, best.text),
+            words: best.words || [],
+            engine: engine.name + ' · ' + best.profile,
+            backend: 'cdn'
+          };
         } catch (e) {
           lastErr = e;
           await resetWorker();

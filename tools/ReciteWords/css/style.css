@@ -457,7 +457,7 @@ textarea { resize: vertical; min-height: 96px; line-height: 1.7; }
 }
 .image-preview .preview-bar .grow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.chips { display: flex; flex-wrap: wrap; gap: 8px; min-height: 54px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; min-height: 54px; max-height: 420px; overflow-y: auto; align-content: flex-start; padding-right: 2px; }
 .chip {
   display: inline-flex;
   align-items: center;
@@ -732,6 +732,26 @@ textarea { resize: vertical; min-height: 96px; line-height: 1.7; }
 }
 .q-word .speak-btn { width: 36px; height: 36px; font-size: 16px; }
 .q-ipa { font-family: var(--font-ipa); color: var(--blue); font-size: 15px; margin-top: 6px; }
+.q-forms, .fc-forms {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 8px;
+  margin-top: 7px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.q-forms .qf-label, .fc-forms .qf-label {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+.fc-forms { margin: 6px 0 10px; }
 .q-cn {
   font-size: clamp(20px, 3.2vw, 26px);
   font-weight: 600;
@@ -1162,6 +1182,10 @@ input[type="range"] { accent-color: var(--primary); width: 120px; }
 }
 .builtin-meta b { color: var(--ink-2); }
 .builtin-meta .due { color: var(--red); }
+.wordbook-row { padding: 14px 0 4px; border-top: 1px dashed var(--line); margin-top: 2px; }
+.wordbook-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.wordbook-title { display: flex; align-items: baseline; gap: 8px; font-size: 15px; font-weight: 800; color: var(--ink); }
+.wordbook-title .muted { font-size: 12px; font-weight: 400; }
 
 @media (max-width: 640px) {
   .builtin-ico { width: 42px; height: 42px; font-size: 21px; border-radius: 12px; }

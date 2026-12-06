@@ -10,17 +10,36 @@
   var DAY = 24 * 60 * 60 * 1000;
 
   /* ------------------------- 词库 ------------------------- */
-  var CAT = { A: '熟词生义', B: '核心动词名词', C: '高频抽象词', D: '阅读高频', G: '高考核心3500' };
+  var CAT = { A: '熟词生义', B: '核心动词名词', C: '高频抽象词', D: '阅读高频', G: '高考核心3500', C6: '六级词汇' };
   var bank = (window.WORDBANK || []).map(function (e) {
     return {
       w: e.w, ipa: e.ipa, pos: e.pos, common: e.common, rare: e.rare,
-      ex: e.ex, exCn: e.exCn, src: e.src, cat: CAT[e.src] || '高频词'
+      ex: e.ex, exCn: e.exCn, src: e.src, cat: CAT[e.src] || e.cat || '高频词',
+      vf: e.vf || null, pl: e.pl || '', cet6: !!e.cet6
     };
   });
   var bankMap = new Map();
   bank.forEach(function (e) { bankMap.set(e.w.toLowerCase(), e); });
   ZC.bank = bank;
   ZC.bankMap = bankMap;
+
+  /* 由词条自带变形建立“变形 → 原形”索引（went → go / children → child / analyses → analysis） */
+  var formIndex = new Map();
+  bank.forEach(function (e) {
+    if (e.vf) {
+      ['s', 'past', 'pp', 'ing'].forEach(function (k) {
+        var v = e.vf[k];
+        if (v && !formIndex.has(String(v).toLowerCase())) formIndex.set(String(v).toLowerCase(), e);
+      });
+    }
+    if (e.pl && !formIndex.has(e.pl.toLowerCase())) formIndex.set(e.pl.toLowerCase(), e);
+  });
+  ZC.formIndex = formIndex;
+  function bankEntryByWord(word) {
+    var w = String(word || '').toLowerCase();
+    return bankMap.get(w) || formIndex.get(w) || null;
+  }
+  ZC.bankEntryByWord = bankEntryByWord;
 
   // 相近词检索用的轻量索引（避免每道题对 3700 词全量计算编辑距离）
   var bankByInitial = new Map();
@@ -99,9 +118,12 @@
 
   function findBank(word) {
     var w = String(word || '').toLowerCase();
+    if (bankMap.has(w)) return bankMap.get(w);
+    if (formIndex.has(w)) return formIndex.get(w);
     var cands = lemmaCandidates(w);
     for (var i = 0; i < cands.length; i++) {
       if (bankMap.has(cands[i])) return bankMap.get(cands[i]);
+      if (formIndex.has(cands[i])) return formIndex.get(cands[i]);
     }
     return null;
   }
@@ -326,40 +348,68 @@
     return deck;
   }
 
-  /* ------------------------- 内置高考 3500 词书 ------------------------- */
-  var BUILTIN_NAME = '内置 · 高考 3500 词';
-  function findBuiltinDeck() {
-    return state.decks.find(function (d) { return d.builtin === true; }) ||
-      state.decks.find(function (d) { return d.name === BUILTIN_NAME; }) || null;
+  /* ------------------------- 内置词书：高考 3500 / 六级词汇 ------------------------- */
+  var BUILTIN_NAMES = { gk: '内置 · 高考 3500 词', cet6: '内置 · 六级词汇' };
+  function builtinTypeOf(d) {
+    if (!d) return null;
+    if (d.builtinType) return d.builtinType;
+    if (String(d.name || '').indexOf('六级') !== -1) return 'cet6';
+    return 'gk';
   }
-  function ensureBuiltinDeck() {
-    var deck = findBuiltinDeck();
+  function findBuiltinDeck(type) {
+    type = type || 'gk';
+    var deck = state.decks.find(function (d) { return d.builtin === true && builtinTypeOf(d) === type; }) ||
+      state.decks.find(function (d) { return d.name === BUILTIN_NAMES[type]; }) || null;
+    if (deck && deck.builtin !== true) { deck.builtin = true; save(); }
+    if (deck && !deck.builtinType) { deck.builtinType = type; save(); }
+    return deck;
+  }
+  function getBuiltinEntries(type) {
+    type = type || 'gk';
+    if (type === 'cet6') {
+      return bank.filter(function (e) { return e.cet6 === true; })
+        .sort(function (a, b) {
+          var ca = a.src === 'C6' ? 0 : 1;
+          var cb = b.src === 'C6' ? 0 : 1;
+          if (ca !== cb) return ca - cb;
+          return a.w.toLowerCase().localeCompare(b.w.toLowerCase());
+        });
+    }
+    return bank.filter(function (e) { return e.src !== 'C6'; })
+      .sort(function (a, b) {
+        var ca = a.src === 'G' ? 1 : 0;
+        var cb = b.src === 'G' ? 1 : 0;
+        if (ca !== cb) return ca - cb;
+        return a.w.toLowerCase().localeCompare(b.w.toLowerCase());
+      });
+  }
+  function ensureBuiltinDeck(type) {
+    type = type || 'gk';
+    var deck = findBuiltinDeck(type);
     if (deck) {
-      if (deck.builtin !== true) { deck.builtin = true; save(); }
+      if (deck.builtin !== true || deck.builtinType !== type) { deck.builtin = true; deck.builtinType = type; save(); }
       return deck;
     }
-    // 精讲词条排前面，先学高频/熟词生义，再进入 3500 核心词
-    var ordered = bank.slice().sort(function (a, b) {
-      var ca = a.src === 'G' ? 1 : 0;
-      var cb = b.src === 'G' ? 1 : 0;
-      if (ca !== cb) return ca - cb;
-      return a.w.toLowerCase().localeCompare(b.w.toLowerCase());
-    });
     deck = createDeck({
-      name: BUILTIN_NAME,
-      words: ordered.map(function (e) { return e.w; }),
+      name: BUILTIN_NAMES[type],
+      words: getBuiltinEntries(type).map(function (e) { return e.w; }),
       image: null,
       imageName: ''
     });
     if (deck) {
       deck.builtin = true;
+      deck.builtinType = type;
       save();
     }
     return deck;
   }
-  ZC.BUILTIN_NAME = BUILTIN_NAME;
+  ZC.BUILTIN_NAMES = BUILTIN_NAMES;
   ZC.findBuiltinDeck = findBuiltinDeck;
   ZC.ensureBuiltinDeck = ensureBuiltinDeck;
+  ZC.getBuiltinEntries = getBuiltinEntries;
+  ZC.getBuiltinWords = function (type) {
+    return getBuiltinEntries(type).map(function (e) { return e.w; });
+  };
   function deleteDeck(id) {
     var i = state.decks.findIndex(function (d) { return d.id === id; });
     if (i === -1) return false;
@@ -408,6 +458,8 @@
       rare: merged.rare || '',
       ex: merged.ex || '',
       exCn: merged.exCn || '',
+      vf: merged.vf || null,
+      pl: merged.pl || '',
       cat: bankEntry ? bankEntry.cat : '未收录',
       bank: !!bankEntry,
       customOnly: !bankEntry && !dw.custom,
