@@ -1143,7 +1143,7 @@
   function cameraModalHtml() {
     return '<div class="modal camera-modal">' +
       '<div class="modal-head"><h3>📸 拍照识词</h3><button class="close" data-act="close-modal">✕</button></div>' +
-      '<p class="hint" style="margin-top:-6px;margin-bottom:10px">把单词表放平、光线充足、尽量正对镜头；只拍要背的单词区域，避免反光和手指遮挡。拍完会做两轮精准识别。</p>' +
+      '<p class="hint" style="margin-top:-6px;margin-bottom:10px">把单词表放平、光线充足、尽量正对镜头，并让单词区域填满取景框；避免反光和手指遮挡。拍完会自动尝试多角度 + 单词列裁切识别。</p>' +
       '<div class="camera-stage" id="camera-stage">' +
       '<video id="camera-video" playsinline muted autoplay></video>' +
       '<div class="camera-guide"><span>把单词表放在框内</span></div>' +
@@ -1154,7 +1154,7 @@
       '<button class="btn ghost" data-act="camera-pick-file">🖼️ 从相册选择</button>' +
       '<button class="btn primary" id="btn-camera-shoot" data-act="camera-shoot" disabled>📸 拍照</button>' +
       '</div>' +
-      '<p class="hint">手机首次使用会请求摄像头权限，请点「允许」；电脑需要已连接摄像头。识别不理想时，可以靠近一点重拍，或点「从相册选择」上传更清晰的照片。</p>' +
+      '<p class="hint">手机首次使用会请求摄像头权限，请点「允许」；电脑需要已连接摄像头。识别不理想时，可以靠近一点、让单词表填满取景框重拍，或点「从相册选择」上传更清晰的照片。</p>' +
       '</div>';
   }
 
@@ -1239,9 +1239,9 @@
     stopCameraStream();
     var constraints;
     if (mode && typeof mode === 'object' && mode.deviceId) {
-      constraints = { audio: false, video: { deviceId: { exact: mode.deviceId }, width: { ideal: 2560 }, height: { ideal: 1440 } } };
+      constraints = { audio: false, video: { deviceId: { exact: mode.deviceId }, width: { ideal: 3840 }, height: { ideal: 2160 } } };
     } else {
-      constraints = { audio: false, video: { facingMode: { ideal: mode || 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } } };
+      constraints = { audio: false, video: { facingMode: { ideal: mode || 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } };
     }
     var stream = null;
     try {
@@ -1264,6 +1264,21 @@
     video.srcObject = stream;
     video.muted = true;
     try { await video.play(); } catch (e) { /* ignore */ }
+    try {
+      var track0 = stream.getVideoTracks()[0];
+      if (track0 && track0.getCapabilities) {
+        var caps = track0.getCapabilities();
+        if (caps.focusMode && caps.focusMode.indexOf('continuous') !== -1) {
+          try { await track0.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (eF) { /* ignore */ }
+        }
+        if (caps.exposureMode && caps.exposureMode.indexOf('continuous') !== -1) {
+          try { await track0.applyConstraints({ advanced: [{ exposureMode: 'continuous' }] }); } catch (eE) { /* ignore */ }
+        }
+      }
+      if (window.ImageCapture && track0) {
+        try { ui.camera.imageCapture = new ImageCapture(track0); } catch (eI) { ui.camera.imageCapture = null; }
+      }
+    } catch (eT) { /* ignore */ }
     for (var i = 0; i < 25 && !video.videoWidth; i++) {
       await new Promise(function (r) { setTimeout(r, 100); });
     }
@@ -1310,7 +1325,7 @@
       fallbackToFileUpload();
       return;
     }
-    ui.camera = { stream: null, devices: [], activeDeviceId: '', facing: 'environment', canSwitch: false };
+    ui.camera = { stream: null, devices: [], activeDeviceId: '', facing: 'environment', canSwitch: false, imageCapture: null };
     openModal(cameraModalHtml(), { type: 'camera' });
     startCamera('environment');
   }
@@ -1327,36 +1342,46 @@
       stage.classList.add('flash');
       setTimeout(function () { stage.classList.remove('flash'); }, 400);
     }
-    var vw = video.videoWidth;
-    var vh = video.videoHeight;
-    var scale = Math.min(1, 2600 / Math.max(vw, vh));
-    var w = Math.round(vw * scale);
-    var h = Math.round(vh * scale);
-    var canvas = document.createElement('canvas');
-    canvas.width = w;
-    canvas.height = h;
-    var ctx = canvas.getContext('2d');
-    try {
-      ctx.drawImage(video, 0, 0, w, h);
-    } catch (e) {
-      toast('拍照失败，请重试', 'error');
-      return;
-    }
     var now = new Date();
     var name = '拍照识词 ' + (now.getMonth() + 1) + '月' + now.getDate() + '日 ' +
       String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-    canvas.toBlob(function (blob) {
+    function finish(blob) {
       if (!blob) { toast('拍照失败，请重试', 'error'); return; }
       var file;
       try {
-        file = new File([blob], 'camera-' + Date.now() + '.jpg', { type: 'image/jpeg' });
+        file = new File([blob], 'camera-' + Date.now() + '.jpg', { type: blob.type || 'image/jpeg' });
       } catch (e) {
         file = blob;
         try { Object.defineProperty(file, 'name', { value: 'camera-' + Date.now() + '.jpg' }); } catch (e2) { /* ignore */ }
       }
       closeModal();
       handleFile(file, { name: name });
-    }, 'image/jpeg', 0.92);
+    }
+    // 手机浏览器优先用 ImageCapture 拍原始高分辨率照片；不支持时退回视频帧
+    if (camera.imageCapture && typeof camera.imageCapture.takePhoto === 'function') {
+      camera.imageCapture.takePhoto().then(finish).catch(function () { captureFromVideo(); });
+      return;
+    }
+    captureFromVideo();
+
+    function captureFromVideo() {
+      var vw = video.videoWidth;
+      var vh = video.videoHeight;
+      var scale = Math.min(1, 3000 / Math.max(vw, vh));
+      var w = Math.round(vw * scale);
+      var h = Math.round(vh * scale);
+      var canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      var ctx = canvas.getContext('2d');
+      try {
+        ctx.drawImage(video, 0, 0, w, h);
+      } catch (e) {
+        toast('拍照失败，请重试', 'error');
+        return;
+      }
+      canvas.toBlob(finish, 'image/jpeg', 0.95);
+    }
   }
 
   /* ------------------------- 文件 / OCR ------------------------- */
@@ -1540,7 +1565,7 @@
     render();
     ZC.ocr.recognize(ui.importFile, function (p, label) {
       updateOcrProgress(p, label);
-    }).then(function (res) {
+    }, { angleSweep: true, bankOnly: true }).then(function (res) {
       finishImportOcr(res.text || '');
     }).catch(function (e) {
       console.error(e);

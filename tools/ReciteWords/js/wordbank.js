@@ -1,4 +1,4 @@
-/* 斩词词库：共 6797 词（小学/初中 + 高考核心 + 精讲 + 六级 + 真题补充）
+/* 斩词词库：共 6798 词（小学/初中 + 高考核心 + 精讲 + 六级 + 真题补充）
    数据来源：QwertyLearner GaoKao_3500 / CET6_T（词形/音标/释义，MIT）、
    KyleBing/english-vocabulary 小学/初中/高中/六级例句库（例句/短语，MIT）、
    本项目精讲词条与真题补充词。含固定搭配 ph、动词变形 vf、名词复数 pl。
@@ -779,6 +779,7 @@ window.WORDBANK = [
   {"w":"bull","ipa":"/bul/","pos":"n.","common":"n. 公牛； 雄兽； 买进证券投机图利者， 看涨的人","rare":"高频搭配：bull market 多头市场；股市中的牛市；旺市（行情看涨的市场）；bull run 布尔溪（美国一小溪，曾是南北战争中的重要战场）；bull terrier 牛头犬与狸杂交而生的狗","ex":"The farmer kept a strong black bull in the field behind his house.","exCn":"农夫在屋后的田地里养了一头强壮的黑公牛。","src":"C6","cat":"六级词汇","pl":"bulls","ph":[{"p":"bull market","t":"多头市场；股市中的牛市；旺市（行情看涨的市场）"},{"p":"bull run","t":"布尔溪（美国一小溪，曾是南北战争中的重要战场）"},{"p":"bull terrier","t":"牛头犬与狸杂交而生的狗"}],"cet6":true},
   {"w":"bulletin","ipa":"/ˈbʊlətɪn/","pos":"n.","common":"n. 简明新闻， 最新消息； 公告， 布告， 公报； 学报， 期刊","rare":"高频搭配：bulletin board 布告牌；电子公告栏；news bulletin 新闻；bulletin board system 电子布告栏系统","ex":"...the early morning news bulletin.","exCn":"…早间新闻快报。","src":"C6","cat":"六级词汇","pl":"bulletins","ph":[{"p":"bulletin board","t":"布告牌；电子公告栏"},{"p":"news bulletin","t":"新闻"},{"p":"bulletin board system","t":"电子布告栏系统"}],"cet6":true},
   {"w":"bully","ipa":"/ˈbʊli/","pos":"n. & v.","common":"n. & v. 恃强欺弱者；威吓， 欺负","rare":"高频搭配：bully for someone [口语]妙极了，好极了(用来表示嘲笑、羡慕等)","ex":"Bullies are often cowards.","exCn":"恃强凌弱者往往是懦夫。","src":"C6","cat":"六级词汇","vf":{"s":"bullies","past":"bullied","pp":"bullied","ing":"bullying"},"pl":"bullies","ph":[{"p":"bully for someone","t":"[口语]妙极了，好极了(用来表示嘲笑、羡慕等)"}],"cet6":true},
+  {"w":"bummed","ipa":"/bʌmd/","pos":"adj.","common":"adj. 失望的，沮丧的（口语）","rare":"","ex":"He was bummed about missing the concert.","exCn":"他因错过音乐会而沮丧。","src":"X","cat":"真题补充"},
   {"w":"bump","ipa":"/bʌmp/","pos":"v.","common":"v. 碰，撞；","rare":"高频搭配：bump into 无意中遇到、碰到；with a bump 意外地，突然；bump against 撞；碰","ex":"The roof was so low he bumped his head (=  his head hit the roof  ) .","exCn":"屋顶很低，他都碰到头了。","src":"C6","cat":"六级词汇","vf":{"s":"bumps","past":"bumped","pp":"bumped","ing":"bumping"},"ph":[{"p":"bump into","t":"无意中遇到、碰到"},{"p":"with a bump","t":"意外地，突然"},{"p":"bump against","t":"撞；碰"}],"cet6":true},
   {"w":"bun","ipa":"/bʌn/","pos":"n.","common":"n. 馒头；小甜面包","rare":"高频搭配：steamed bun 馒头；steamed stuffed bun 包子","ex":"She bought a sweet bun and a cup of milk.","exCn":"她买了一个甜面包和一杯牛奶。","src":"G","cat":"高考核心3500","pl":"buns"},
   {"w":"bunch","ipa":"/bʌntʃ/","pos":"n.","common":"n. 串,束,扎,大量,大批","rare":"高频搭配：a bunch of 一群；一束；一堆；a bunch of flowers 一束花","ex":"He had left a huge bunch of flowers in her hotel room.","exCn":"他在她的宾馆房间里留了一大束花。","src":"G","cat":"高考核心3500","pl":"bunches","ph":[{"p":"a bunch of","t":"一群；一束；一堆"},{"p":"a bunch of flowers","t":"一束花"}]},

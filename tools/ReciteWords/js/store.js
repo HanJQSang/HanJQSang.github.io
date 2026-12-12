@@ -24,6 +24,14 @@
   ZC.bank = bank;
   ZC.bankMap = bankMap;
 
+  /* 词频（用词库例句统计），用于 OCR 纠错时在多个近似词中择优 */
+  var wordFreq = new Map();
+  bank.forEach(function (e) {
+    var words = String(e.ex || '').toLowerCase().match(/[a-z]{3,}/g) || [];
+    words.forEach(function (w) { wordFreq.set(w, (wordFreq.get(w) || 0) + 1); });
+  });
+  ZC.wordFreq = wordFreq;
+
   /* 由词条自带变形建立“变形 → 原形”索引（went → go / children → child / analyses → analysis） */
   var formIndex = new Map();
   bank.forEach(function (e) {
