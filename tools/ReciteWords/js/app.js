@@ -176,12 +176,14 @@
     var remaining = deck ? ZC.learnQueue(deck.id).length : total;
     var pct = total ? Math.round((learned / total) * 100) : 0;
     var isC6 = type === 'cet6';
+    var isBasic = type === 'basic';
     var label = remaining > 0
       ? '学习下一组（' + Math.min(20, remaining) + ' 词）'
       : (st.wrong ? '复习错词' : '再学一遍（20 词）');
+    var title = isC6 ? '🎓 六级词汇' : (isBasic ? '🧒 小学 · 初中基础词' : '📘 高考 3500 词');
     return '<div class="wordbook-row">' +
       '<div class="wordbook-top">' +
-      '<div class="wordbook-title">' + (isC6 ? '🎓 六级词汇' : '📘 高考 3500 词') +
+      '<div class="wordbook-title">' + title +
       '<span class="muted">' + total + ' 词</span></div>' +
       '<button class="btn primary builtin-cta" data-act="builtin-learn" data-type="' + type + '">' + esc(label) + '</button>' +
       '</div>' +
@@ -213,6 +215,7 @@
       '<p class="hint">高考核心词 + 六级词汇，每 20 词一组；四选一 + 语境例句，进度自动保存。</p>' +
       '</div>' +
       '</div>' +
+      builtinRow('basic') +
       builtinRow('gk') +
       builtinRow('cet6') +
       '</div>';
@@ -276,7 +279,7 @@
       '<p>直接拍照或上传英语单词表、试卷、笔记的照片，自动识别出要背的单词，并配好音标、真人式发音、高考常考义和生义；答错的词会自动进入复习计划。</p>' +
       '<div class="hero-actions">' +
       '<button class="btn primary" data-act="open-camera">📸 直接拍照</button>' +
-      '<button class="btn" data-act="pick-image">🖼️ 上传图片</button>' +
+      '<button class="btn" data-act="pick-image">🖼️ 上传图片 / PDF</button>' +
       '<button class="btn ghost" data-act="demo">✨ 试试示例</button>' +
       '<span style="align-self:center">' + backendPill() + '</span>' +
       '</div>' +
@@ -293,9 +296,9 @@
       '<h2>1. 拍照 / 上传图片 <span class="muted">识别要背的单词</span></h2>' +
       '<div class="dropzone" id="dropzone" data-act="pick-image">' +
       '<div class="dz-icon">🖼️</div>' +
-      '<div class="dz-title">点击上传，或把图片拖到这里</div>' +
-      '<div class="dz-sub">支持 JPG / PNG / WebP，单词表、试卷、笔记都可以</div>' +
-      '<input type="file" id="file-input" accept="image/*">' +
+      '<div class="dz-title">点击上传，或把图片 / PDF 拖到这里</div>' +
+      '<div class="dz-sub">支持 JPG / PNG / WebP / PDF，单词表、试卷、笔记都可以</div>' +
+      '<input type="file" id="file-input" accept="image/*,.pdf,application/pdf">' +
       '</div>' +
       '<div class="camera-row">' +
       '<button class="btn small" data-act="open-camera">📸 用摄像头直接拍照</button>' +
@@ -332,7 +335,7 @@
         '<button class="btn ghost" data-act="go" data-view="quiz">去测试</button>' +
         '<button class="btn ghost" data-act="go" data-view="review">错词复习</button></div></div></div>' : '') +
       deckQuick +
-      '<p class="hint" style="text-align:center;margin-top:20px">内置 ' + ZC.getBuiltinEntries('gk').length + ' 个高考核心词 + ' + ZC.getBuiltinEntries('cet6').length + ' 个六级词汇；含音标、释义、例句、动词变形与名词复数。学习进度自动保存在本机浏览器。</p>' +
+      '<p class="hint" style="text-align:center;margin-top:20px">内置 ' + ZC.getBuiltinEntries('gk').length + ' 个高考核心词 + ' + ZC.getBuiltinEntries('cet6').length + ' 个六级词汇 + ' + ZC.getBuiltinEntries('basic').length + ' 个小学/初中基础词；含音标、释义、例句、固定搭配、动词变形与名词复数。学习进度自动保存在本机浏览器。</p>' +
       '</div>';
   }
 
@@ -375,6 +378,14 @@
     var t = wordFormsText(w);
     if (!t) return '';
     return '<div class="' + (cls || 'q-forms') + '"><span class="qf-label">词形</span><span>' + esc(t) + '</span></div>';
+  }
+
+  function collocationsHtml(w) {
+    if (!w || !Array.isArray(w.ph) || !w.ph.length) return '';
+    return '<div class="fb-colloc"><span class="fb-label">固定搭配</span>' +
+      '<div class="fb-colloc-list">' + w.ph.map(function (p) {
+        return '<span class="ph-item"><b>' + esc(p.p) + '</b>' + (p.t ? '<span>' + esc(p.t) + '</span>' : '') + '</span>';
+      }).join('') + '</div></div>';
   }
 
   function highlightSentence(sentence, word) {
@@ -451,7 +462,7 @@
     if (!deck) { ui.learn = null; return; }
     if (ui.learn && ui.learn.deckId === deck.id) return;
     if (deck.builtin) {
-      var btype = deck.builtinType || (String(deck.name).indexOf('六级') !== -1 ? 'cet6' : 'gk');
+      var btype = deck.builtinType || (/六级/.test(deck.name) ? 'cet6' : (/小学|初中/.test(deck.name) ? 'basic' : 'gk'));
       var bqueue = ZC.learnQueue(deck.id);
       if (bqueue.length) {
         newLearnSession(deck.id, bqueue.slice(0, 20), 'builtin');
@@ -489,7 +500,7 @@
   }
 
   function startBuiltinLearn(type) {
-    type = type === 'cet6' ? 'cet6' : 'gk';
+    type = type === 'cet6' ? 'cet6' : (type === 'basic' ? 'basic' : 'gk');
     var deck = ZC.ensureBuiltinDeck(type);
     if (!deck) { toast('内置词书创建失败，请重试', 'error'); return; }
     ZC.setActiveDeck(deck.id);
@@ -517,9 +528,10 @@
     var answered = s.correct + s.wrong;
     var acc = answered ? Math.round((s.correct / answered) * 100) : 0;
     var title = isAllLearned ? '这个词单已经全部学过一遍' : '这一组学完啦！';
+    var bookLabel = builtinType === 'cet6' ? '六级词书' : (builtinType === 'basic' ? '小学初中基础词书' : '高考词书');
     var desc = isAllLearned ? '可以继续复习错词，或者再完整过一遍、直接测试。'
       : (isBuiltin
-        ? '本组已记录到' + (builtinType === 'cet6' ? '六级词书' : '高考词书') + '进度' + (remaining ? '，还剩 ' + remaining + ' 词，可以继续下一组。' : '，整本书已经学完一遍，可以复习错词或再学一遍。')
+        ? '本组已记录到' + bookLabel + '进度' + (remaining ? '，还剩 ' + remaining + ' 词，可以继续下一组。' : '，整本书已经学完一遍，可以复习错词或再学一遍。')
         : '答错的词已经自动进入错词本，可以按记忆曲线复习。');
     var buttons = '';
     if (isBuiltin) {
@@ -557,8 +569,9 @@
       '<h2>先选一本内置词书开始？</h2>' +
       '<p>可以直接学习内置的高考 3500 词 / 六级词汇，也可以拍照 / 上传自己的单词表导入。</p>' +
       '<div class="row" style="justify-content:center">' +
-      '<button class="btn primary" data-act="builtin-learn" data-type="gk">📘 学习高考 3500 词</button>' +
-      '<button class="btn ok" data-act="builtin-learn" data-type="cet6">🎓 学习六级词汇</button>' +
+      '<button class="btn primary" data-act="builtin-learn" data-type="basic">🧒 小学 / 初中基础词</button>' +
+      '<button class="btn primary" data-act="builtin-learn" data-type="gk">📘 高考 3500 词</button>' +
+      '<button class="btn ok" data-act="builtin-learn" data-type="cet6">🎓 六级词汇</button>' +
       '<button class="btn ghost" data-act="go" data-view="import">📷 拍照 / 上传单词表</button>' +
       '</div></div>';
   }
@@ -603,6 +616,7 @@
         '<button class="icon-mini" data-act="speak-word" data-text="' + esc(w.w) + '">🔊</button></div>' +
         (w.common ? '<div class="fb-line"><span class="fb-label">常考义</span>' + esc(w.common) + '</div>' : '') +
         (wordFormsText(w) ? '<div class="fb-line"><span class="fb-label">词形</span>' + esc(wordFormsText(w)) + '</div>' : '') +
+        collocationsHtml(w) +
         (w.rare ? '<div class="fb-line"><span class="fb-label">生义</span>' + esc(w.rare) + '</div>' : '') +
         confuseRows(q) +
         '<div class="fc-note"><button class="btn-link" data-act="edit-word" data-key="' + esc(w.key) + '">✏️ 编辑释义 / 补充例句</button></div>' +
@@ -865,6 +879,7 @@
     var body = s.revealed
       ? '<div class="fc-body">' +
         '<div class="meaning-box common"><span class="meaning-label">高考常考义</span><div class="meaning-text">' + esc(w.common || '（暂无释义，请编辑补充）') + '</div></div>' +
+        collocationsHtml(w) +
         (w.rare ? '<div class="meaning-box rare"><span class="meaning-label">生义 · 熟词生义</span><div class="meaning-text">' + esc(w.rare) + '</div></div>' : '') +
         (w.ex ? '<div class="example-box"><div class="ex-en">' + esc(w.ex) + '</div>' + (w.exCn ? '<div class="ex-cn">' + esc(w.exCn) + '</div>' : '') + '</div>' : '') +
         '</div>'
@@ -1345,11 +1360,66 @@
   }
 
   /* ------------------------- 文件 / OCR ------------------------- */
+  var pdfLibPromise = null;
+  function loadPdfLib() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfLibPromise) return pdfLibPromise;
+    pdfLibPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'js/vendor/pdf.min.js';
+      s.async = true;
+      s.onload = function () {
+        var lib = window.pdfjsLib;
+        if (!lib) { reject(new Error('PDF 解析库加载失败')); return; }
+        try { lib.GlobalWorkerOptions.workerSrc = 'js/vendor/pdf.worker.min.js'; } catch (e) { /* ignore */ }
+        resolve(lib);
+      };
+      s.onerror = function () { reject(new Error('PDF 解析库加载失败，请检查网络')); };
+      document.head.appendChild(s);
+    });
+    pdfLibPromise.catch(function () { pdfLibPromise = null; });
+    return pdfLibPromise;
+  }
+
+  function isPdfFile(file) {
+    return !!file && ((file.type && file.type.indexOf('pdf') !== -1) || /\.pdf$/i.test(file.name || ''));
+  }
+
+  function finishImportOcr(text, label) {
+    var list = ZC.buildImportList(text || '');
+    ui.importWords = list;
+    ui.showUnknown = list.length > 20;
+    ui.importText = text || '';
+    var bankN = list.filter(function (x) { return x.bank; }).length;
+    var unknownN = list.length - bankN;
+    if (list.length) {
+      ui.ocrStatus = {
+        kind: 'ok',
+        text: (label ? label + '：' : '') + '找到 ' + list.length + ' 个英文单词（' + bankN + ' 个词库已收录' + (unknownN ? '，' + unknownN + ' 个未收录' : '') + '）',
+        sub: unknownN ? '未收录的词可以点「显示未收录候选」查看，勾选后在学习时补充释义。' : '可以点选/取消单词，也可以直接开始学习。'
+      };
+      toast('识别到 ' + list.length + ' 个单词', 'ok');
+    } else {
+      ui.ocrStatus = { kind: 'warn', text: '没有识别到英文单词', sub: '可以换一张更清晰的照片/PDF，或在下方粘贴文本。' };
+    }
+    ui.ocrProgress = 1;
+  }
+
   function handleFile(file, opts) {
     if (!file) return;
-    var name = (opts && opts.name) || file.name || '上传的图片';
+    var name = (opts && opts.name) || file.name || '上传的文件';
+    if (isPdfFile(file)) {
+      ui.importFile = file;
+      ui.importImage = null;
+      ui.importImageName = name;
+      ui.ocrStatus = { kind: 'busy', text: '正在读取 PDF…', sub: '' };
+      ui.ocrProgress = 0.02;
+      render();
+      runOcr();
+      return;
+    }
     if (file.type && !/^image\//.test(file.type)) {
-      toast('请选择图片文件（JPG / PNG / WebP）', 'error');
+      toast('请选择图片（JPG / PNG / WebP）或 PDF 文件', 'error');
       return;
     }
     ui.importFile = file;
@@ -1380,9 +1450,86 @@
     if (txt && label) txt.textContent = label;
   }
 
+  function pdfPageText(page) {
+    return page.getTextContent().then(function (tc) {
+      var parts = [];
+      (tc.items || []).forEach(function (it) { if (it.str) parts.push(it.str); });
+      var txt = parts.join(' ').replace(/\s+/g, ' ').trim();
+      var words = txt.match(/[A-Za-z]{2,}/g) || [];
+      return { text: txt, words: words.length };
+    });
+  }
+
+  function pdfPageBlob(page) {
+    var base = page.getViewport({ scale: 1 });
+    var target = 2400;
+    var scale = Math.max(1.6, Math.min(4.2, target / Math.max(base.width, base.height)));
+    var viewport = page.getViewport({ scale: scale });
+    var canvas = document.createElement('canvas');
+    canvas.width = Math.round(viewport.width);
+    canvas.height = Math.round(viewport.height);
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    return page.render({ canvasContext: ctx, viewport: viewport }).promise.then(function () {
+      return new Promise(function (resolve, reject) {
+        canvas.toBlob(function (b) { b ? resolve(b) : reject(new Error('PDF 页面渲染失败')); }, 'image/jpeg', 0.95);
+      });
+    });
+  }
+
+  function runPdfOcr() {
+    if (!ui.importFile) return;
+    ui.ocrBusy = true;
+    ui.ocrProgress = 0.01;
+    ui.ocrStatus = { kind: 'busy', text: '正在解析 PDF…', sub: '扫描版 PDF 会逐页识别，页数多时需要一点时间' };
+    render();
+    loadPdfLib().then(function (lib) {
+      return ui.importFile.arrayBuffer().then(function (buf) {
+        return lib.getDocument({ data: new Uint8Array(buf) }).promise;
+      });
+    }).then(function (pdf) {
+      var total = Math.min(pdf.numPages, 12);
+      var texts = [];
+      var chain = Promise.resolve();
+      for (var i = 1; i <= total; i++) {
+        (function (pageNo) {
+          chain = chain.then(function () {
+            return pdf.getPage(pageNo).then(function (page) {
+              return pdfPageText(page).then(function (info) {
+                if (info.words >= 15 && info.text.length > 60) {
+                  updateOcrProgress((pageNo - 1 + 0.9) / total, 'PDF 第 ' + pageNo + '/' + total + ' 页 · 已提取文字层');
+                  texts[pageNo - 1] = info.text;
+                  return;
+                }
+                return pdfPageBlob(page).then(function (blob) {
+                  return ZC.ocr.recognize(blob, function (p, label) {
+                    updateOcrProgress((pageNo - 1 + Math.max(0.05, p)) / total, 'PDF 第 ' + pageNo + '/' + total + ' 页 · ' + (label || '正在识别'));
+                  }, { mode: 'document' }).then(function (res) { texts[pageNo - 1] = res.text || ''; });
+                });
+              });
+            });
+          });
+        })(i);
+      }
+      return chain.then(function () { return texts; });
+    }).then(function (texts) {
+      finishImportOcr(texts.join('\n'), 'PDF 共 ' + texts.length + ' 页');
+    }).catch(function (e) {
+      console.error(e);
+      var msg = (e && e.message) || 'PDF 识词失败';
+      if (e && e.code === 'ENGINE_LOAD') msg = '识词引擎加载失败：请检查网络后重试，或直接粘贴文本。';
+      ui.ocrStatus = { kind: 'error', text: msg, sub: '可以点「重新识别」再试一次，或把文字粘贴到下方继续。' };
+    }).then(function () {
+      ui.ocrBusy = false;
+      render();
+    });
+  }
+
   function runOcr() {
-    if (!ui.importFile) { toast('还没有选择图片'); return; }
+    if (!ui.importFile) { toast('还没有选择文件'); return; }
     if (ui.ocrBusy) return;
+    if (isPdfFile(ui.importFile)) { runPdfOcr(); return; }
     ui.ocrBusy = true;
     ui.ocrProgress = 0.02;
     ui.ocrStatus = {
@@ -1394,23 +1541,7 @@
     ZC.ocr.recognize(ui.importFile, function (p, label) {
       updateOcrProgress(p, label);
     }).then(function (res) {
-      var list = ZC.buildImportList(res.text || '');
-      ui.importWords = list;
-      ui.showUnknown = list.length > 20;
-      ui.importText = res.text || '';
-      var bankN = list.filter(function (x) { return x.bank; }).length;
-      var unknownN = list.length - bankN;
-      if (list.length) {
-        ui.ocrStatus = {
-          kind: 'ok',
-          text: '识别完成：找到 ' + list.length + ' 个英文单词（' + bankN + ' 个词库已收录' + (unknownN ? '，' + unknownN + ' 个未收录' : '') + '）',
-          sub: unknownN ? '未收录的词可以点「显示未收录候选」查看，勾选后在学习时补充释义。' : '可以点选/取消单词，也可以直接开始学习。'
-        };
-        toast('识别到 ' + list.length + ' 个单词', 'ok');
-      } else {
-        ui.ocrStatus = { kind: 'warn', text: '没有从图片里识别到英文单词', sub: '可以换一张更清晰的照片重试，或在下方粘贴文本。' };
-      }
-      ui.ocrProgress = 1;
+      finishImportOcr(res.text || '');
     }).catch(function (e) {
       console.error(e);
       var msg = (e && e.message) || '图片识词失败';
@@ -1567,12 +1698,14 @@
         break;
       }
       case 'builtin-learn': {
-        var learnType = el.getAttribute('data-type') === 'cet6' ? 'cet6' : 'gk';
+        var learnType = el.getAttribute('data-type');
+        if (learnType !== 'cet6' && learnType !== 'basic') learnType = 'gk';
         startBuiltinLearn(learnType);
         break;
       }
       case 'builtin-review': {
-        var revType = el.getAttribute('data-type') === 'cet6' ? 'cet6' : 'gk';
+        var revType = el.getAttribute('data-type');
+        if (revType !== 'cet6' && revType !== 'basic') revType = 'gk';
         var bd = ZC.ensureBuiltinDeck(revType);
         if (!bd) { toast('内置词书创建失败', 'error'); break; }
         ZC.setActiveDeck(bd.id);
@@ -1581,8 +1714,9 @@
         break;
       }
       case 'builtin-reset': {
-        var resetType = el.getAttribute('data-type') === 'cet6' ? 'cet6' : 'gk';
-        var bookName = resetType === 'cet6' ? '六级词汇' : '高考 3500 词';
+        var resetType = el.getAttribute('data-type');
+        if (resetType !== 'cet6' && resetType !== 'basic') resetType = 'gk';
+        var bookName = resetType === 'cet6' ? '六级词汇' : (resetType === 'basic' ? '小学初中基础词' : '高考 3500 词');
         openConfirm('重置「' + bookName + '」进度', '将清空这本词书的所有学习记录、错词和复习计划，单词本身保留。确定继续吗？', '重置进度', function () {
           var bd2 = ZC.findBuiltinDeck(resetType);
           if (bd2) ZC.resetDeckProgress(bd2.id);

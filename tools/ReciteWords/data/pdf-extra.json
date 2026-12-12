@@ -1,0 +1,866 @@
+[
+  {
+    "w": "rya",
+    "ipa": "/ˌɑːr waɪ ˈeɪ/",
+    "pos": "abbr.",
+    "common": "专有名词：机构名，英国皇家游艇协会（RYA，Royal Yachting Association）",
+    "ex": "She completed the RYA navigation course before sailing across the channel.",
+    "exCn": "她在横渡英吉利海峡之前完成了英国皇家游艇协会的航海课程。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "afloat",
+    "ipa": "/əˈfloʊt/",
+    "pos": "adj. & adv.",
+    "common": "adj. & adv. 漂浮的（地）；在船上的，在海上",
+    "ex": "The small boat stayed afloat despite the rough waves.",
+    "exCn": "尽管浪很大，这艘小船仍然漂浮着。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "delivery",
+    "ipa": "/dɪˈlɪvəri/",
+    "pos": "n.",
+    "common": "n. 投递，递送；交付；分娩",
+    "ex": "The courier promised a next-day delivery for our package.",
+    "exCn": "快递员承诺我们的包裹次日送达。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "dividers",
+    "ipa": "/dɪˈvaɪdərz/",
+    "pos": "n.",
+    "common": "n. 分规，圆规（dividers，制图用）；分隔物（divider 的复数）",
+    "ex": "He used a pair of dividers to measure the chart distance.",
+    "exCn": "他用一副分规测量海图上的距离。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "introductory",
+    "ipa": "/ˌɪntrəˈdʌktəri/",
+    "pos": "adj.",
+    "common": "adj. 入门的，介绍性的；引导的",
+    "ex": "The introductory course teaches basic sailing skills to beginners.",
+    "exCn": "这门入门课程向初学者教授基本航海技能。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "riders",
+    "ipa": "/ˈraɪdərz/",
+    "pos": "n.",
+    "common": "n. 骑手，骑乘者（rider 的复数）；乘客；水上摩托驾驶者",
+    "ex": "Small boat riders should check the tide before setting out.",
+    "exCn": "小型船只的驾驶者在出发前应查看潮汐。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "site",
+    "ipa": "/saɪt/",
+    "pos": "n.",
+    "common": "n. 地点，位置；网站；工地",
+    "ex": "The building site was closed for safety reasons.",
+    "exCn": "出于安全考虑，建筑工地关闭了。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "tide",
+    "ipa": "/taɪd/",
+    "pos": "n.",
+    "common": "n. 潮汐，潮水；潮流，趋势",
+    "ex": "Concepts like tide and weather matter to every small boat user.",
+    "exCn": "潮汐和天气之类的概念对每一位小船使用者都很重要。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "truant",
+    "ipa": "/ˈtruːənt/",
+    "pos": "n. & adj.",
+    "common": "n. 逃学者，旷课者；adj. 逃学的，旷课的",
+    "ex": "The boy played truant and spent the afternoon by the river.",
+    "exCn": "那个男孩逃学了，在河边待了一下午。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "ultralight",
+    "ipa": "/ˌʌltrəˈlaɪt/",
+    "pos": "adj. & n.",
+    "common": "adj. 超轻的，极轻的；n. 超轻型飞机",
+    "ex": "The ultralight dividers are easy to carry on the boat.",
+    "exCn": "这些超轻的分规在船上很容易携带。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "beech",
+    "ipa": "/biːtʃ/",
+    "pos": "n.",
+    "common": "n. 山毛榉，山毛榉木材",
+    "ex": "The table was made of beech, a hard pale wood.",
+    "exCn": "这张桌子是用山毛榉做的，这是一种坚硬的浅色木材。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "tasha",
+    "ipa": "/ˈtæʃə/",
+    "pos": "n.",
+    "common": "专有名词：人名，塔莎（Tasha，女子名）",
+    "ex": "Tasha runs five businesses and still finds time to relax.",
+    "exCn": "塔莎经营着五家企业，却仍能抽出时间放松。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "blown",
+    "ipa": "/bloʊn/",
+    "pos": "v. & adj.",
+    "common": "blow 的过去分词；被风吹动的；adj. 被吹倒的",
+    "ex": "Three trees were blown down by the storm last night.",
+    "exCn": "昨晚暴风雨把三棵树吹倒了。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "faithful",
+    "ipa": "/ˈfeɪθfl/",
+    "pos": "adj.",
+    "common": "adj. 忠实的，忠诚的；忠实于原貌的",
+    "ex": "The renovation stayed faithful to the cottage's original character.",
+    "exCn": "这次翻新忠实于小屋原有的风貌。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "mini",
+    "ipa": "/ˈmɪni/",
+    "pos": "adj. & n.",
+    "common": "adj. 迷你型的，小型的；n. 迷你汽车；迷你裙",
+    "ex": "She turned the small shed into a mini home for weekends.",
+    "exCn": "她把这间小棚屋改成周末住的迷你小屋。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "pre",
+    "ipa": "/priː/",
+    "pos": "prefix",
+    "common": "前缀：在……之前，预先（如 pre-course 课程开始前的）",
+    "ex": "The prefix pre usually means before or in advance.",
+    "exCn": "前缀 pre 通常表示“在……之前”或“预先”。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "recordings",
+    "ipa": "/rɪˈkɔːrdɪŋz/",
+    "pos": "n.",
+    "common": "n. 录音，录像（recording 的复数）；录制作品",
+    "ex": "Students can review the recordings of each online lesson.",
+    "exCn": "学生可以复习每一节网课的录像。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "refurbishment",
+    "ipa": "/ˌriːˈfɜːrbɪʃmənt/",
+    "pos": "n.",
+    "common": "n. 翻新，整修，重新装修",
+    "ex": "The refurbishment of the old cottage took several months.",
+    "exCn": "这座老屋的翻新花了几个月时间。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "registrants",
+    "ipa": "/ˈredʒɪstrənts/",
+    "pos": "n.",
+    "common": "n. 报名者，登记者，注册者（registrant 的复数）",
+    "ex": "All registrants will receive a confirmation email within two days.",
+    "exCn": "所有报名者将在两天内收到确认邮件。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "sensory",
+    "ipa": "/ˈsensəri/",
+    "pos": "adj.",
+    "common": "adj. 感官的，感觉的；引起感官刺激的",
+    "ex": "The quiet cottage offers a break from sensory overload in cities.",
+    "exCn": "这座安静的小屋让人得以摆脱城市里的感官刺激。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "unrestricted",
+    "ipa": "/ˌʌnrɪˈstrɪktɪd/",
+    "pos": "adj.",
+    "common": "adj. 无限制的，不受限制的；无约束的",
+    "ex": "Students enjoy unrestricted access to the online course materials.",
+    "exCn": "学生可以不受限制地使用在线课程材料。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "selfies",
+    "ipa": "/ˈselfiz/",
+    "pos": "n.",
+    "common": "n. 自拍，自拍照（selfie 的复数）",
+    "ex": "Many museum visitors take selfies with the giant rock.",
+    "exCn": "许多博物馆参观者与那块巨石合影自拍。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "selfie",
+    "ipa": "/ˈselfi/",
+    "pos": "n.",
+    "common": "n. 自拍，自拍照",
+    "ex": "She took a quick selfie in front of the famous painting.",
+    "exCn": "她在名画前快速拍了一张自拍。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "boulder",
+    "ipa": "/ˈboʊldər/",
+    "pos": "n.",
+    "common": "n. 巨石，大圆石",
+    "ex": "The tourist held a huge boulder above his head.",
+    "exCn": "那名游客把一块巨石举过头顶。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "giant",
+    "ipa": "/ˈdʒaɪənt/",
+    "pos": "adj. & n.",
+    "common": "adj. 巨大的，特大的；n. 巨人；巨头",
+    "ex": "A giant rock stands in the middle of the museum hall.",
+    "exCn": "博物馆大厅中央立着一块巨大的石头。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "angeles",
+    "ipa": "/ˈændʒələs/",
+    "pos": "n.",
+    "common": "专有名词：地名用词，洛杉矶（Los Angeles）的组成部分，西班牙语意为“天使”",
+    "ex": "Los Angeles attracts millions of visitors to its famous museums.",
+    "exCn": "洛杉矶以其众多知名博物馆吸引着数百万游客。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "ann",
+    "ipa": "/æn/",
+    "pos": "n.",
+    "common": "专有名词：人名，安（Ann，女子名）",
+    "ex": "Ann Philbin works at the Hammer Museum in Los Angeles.",
+    "exCn": "安·菲尔宾在洛杉矶的哈默博物馆工作。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "artistic",
+    "ipa": "/ɑːrˈtɪstɪk/",
+    "pos": "adj.",
+    "common": "adj. 艺术的，美术的；有艺术才华的",
+    "ex": "Selfies help visitors record their personal artistic encounters in museums.",
+    "exCn": "自拍帮助参观者记录他们在博物馆中的个人艺术体验。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "cannot",
+    "ipa": "/ˈkænɑːt/",
+    "pos": "modal v.",
+    "common": "modal v. 不能，无法；不可以",
+    "ex": "She cannot manage the trip without checking the tide first.",
+    "exCn": "她不先查看潮汐就无法安排这次航行。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "chad",
+    "ipa": "/tʃæd/",
+    "pos": "n.",
+    "common": "专有名词：人名，查德（Chad，男子名；亦指乍得）",
+    "ex": "Chad Coerver works at the San Francisco Museum of Modern Art.",
+    "exCn": "查德·科尔弗在旧金山现代艺术博物馆工作。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "coerver",
+    "ipa": "/ˈkɔːrvər/",
+    "pos": "n.",
+    "common": "专有名词：姓氏，科尔弗（Coerver，音译“科尔弗”）",
+    "ex": "Chad Coerver praised the museum's new selfie spots.",
+    "exCn": "查德·科尔弗称赞了博物馆新设的自拍点。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "disneyland",
+    "ipa": "/ˈdɪznilænd/",
+    "pos": "n.",
+    "common": "专有名词：品牌与地名，迪士尼乐园（Disneyland，音译“迪士尼乐园”）",
+    "ex": "The art museum should not be run like Disneyland, he said.",
+    "exCn": "他说，艺术博物馆不应该像迪士尼乐园那样经营。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "duncan",
+    "ipa": "/ˈdʌŋkən/",
+    "pos": "n.",
+    "common": "专有名词：姓氏/人名，邓肯（Duncan，Michael Duncan 为艺术评论家）",
+    "ex": "Michael Duncan argued that museums need deep art experiences.",
+    "exCn": "迈克尔·邓肯认为博物馆需要深度的艺术体验。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "easier",
+    "ipa": "/ˈiːziər/",
+    "pos": "adj.",
+    "common": "adj. easy 的比较级；更容易的，较容易的",
+    "ex": "Selfie spots make it easier for young visitors to enjoy art.",
+    "exCn": "自拍点让年轻参观者更容易欣赏艺术。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "francisco",
+    "ipa": "/frænˈsɪskoʊ/",
+    "pos": "n.",
+    "common": "专有名词：地名用词，旧金山（San Francisco）的组成部分",
+    "ex": "The San Francisco museum welcomes selfies in many galleries.",
+    "exCn": "旧金山的这家博物馆在许多展厅都欢迎自拍。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "heroically",
+    "ipa": "/hɪˈroʊɪkli/",
+    "pos": "adv.",
+    "common": "adv. 英勇地，英雄般地；夸张地，摆出英雄姿态地",
+    "ex": "The man posed heroically with a giant boulder over his head.",
+    "exCn": "那名男子头顶巨石，摆出英雄般的姿势。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "impressive",
+    "ipa": "/ɪmˈpresɪv/",
+    "pos": "adj.",
+    "common": "adj. 令人印象深刻的，令人赞叹的",
+    "ex": "The museum offers impressive backdrops for visitors' selfies.",
+    "exCn": "这家博物馆为参观者的自拍提供了令人赞叹的背景。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "los",
+    "ipa": "/loʊs/",
+    "pos": "n.",
+    "common": "专有名词：地名用词，洛杉矶（Los Angeles）中的 Los，西班牙语意为“the”",
+    "ex": "The Hammer Museum sits in Los Angeles, California.",
+    "exCn": "哈默博物馆位于加利福尼亚州洛杉矶。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "michael",
+    "ipa": "/ˈmaɪkl/",
+    "pos": "n.",
+    "common": "专有名词：人名，迈克尔（Michael，男子名）",
+    "ex": "Michael Duncan is an art writer who loves quiet galleries.",
+    "exCn": "迈克尔·邓肯是一位喜爱安静展厅的艺术评论家。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "philbin",
+    "ipa": "/ˈfɪlbɪn/",
+    "pos": "n.",
+    "common": "专有名词：姓氏，菲尔宾（Philbin，音译“菲尔宾”）",
+    "ex": "Ann Philbin directs the Hammer Museum in Los Angeles.",
+    "exCn": "安·菲尔宾负责管理洛杉矶的哈默博物馆。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "remarkably",
+    "ipa": "/rɪˈmɑːrkəbli/",
+    "pos": "adv.",
+    "common": "adv. 非常，显著地；引人注目地",
+    "ex": "The cottage is remarkably spacious for such a small building.",
+    "exCn": "这座小屋对于如此小的建筑来说出乎意料地宽敞。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "san",
+    "ipa": "/sæn/",
+    "pos": "n.",
+    "common": "专有名词：地名用词，旧金山（San Francisco）中的 San，西班牙语意为“圣”",
+    "ex": "The museum in San Francisco welcomes selfies with artworks.",
+    "exCn": "旧金山的这家博物馆欢迎人们与艺术品合影自拍。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "stylish",
+    "ipa": "/ˈstaɪlɪʃ/",
+    "pos": "adj.",
+    "common": "adj. 时尚的，时髦的；有格调的",
+    "ex": "The newly refurbished cottage looks stylish yet very natural.",
+    "exCn": "翻新后的小屋看起来既时尚又十分自然。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "tasteful",
+    "ipa": "/ˈteɪstfl/",
+    "pos": "adj.",
+    "common": "adj. 有品位的，雅致的；得体的",
+    "ex": "Her tasteful choice of colors makes the room feel calm.",
+    "exCn": "她雅致的色彩选择让房间显得宁静。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "unwind",
+    "ipa": "/ˌʌnˈwaɪnd/",
+    "pos": "v.",
+    "common": "v. 放松，解压；解开（缠绕之物）",
+    "ex": "She goes to the cottage to unwind after busy workdays.",
+    "exCn": "忙碌的工作日之后，她会去小屋放松。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "california",
+    "ipa": "/ˌkælɪˈfɔːrnjə/",
+    "pos": "n.",
+    "common": "专有名词：地名，加利福尼亚州（美国，简称加州）",
+    "ex": "Low-severity fires reduced future wildfire risk across California.",
+    "exCn": "低强度火灾降低了加利福尼亚各地未来野火的风险。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "conifer",
+    "ipa": "/ˈkɑːnɪfər/",
+    "pos": "n.",
+    "common": "n. 针叶树（如松树、冷杉）",
+    "ex": "A conifer forest covers much of the mountain's northern slope.",
+    "exCn": "针叶林覆盖了这座山北坡的大部分地区。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "burke",
+    "ipa": "/bɜːrk/",
+    "pos": "n.",
+    "common": "专有名词：姓氏，伯克（Burke，研究者姓氏，音译“伯克”）",
+    "ex": "Burke said the fire model does not target areas precisely.",
+    "exCn": "伯克说这个火灾模型并没有精确锁定目标区域。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "conifers",
+    "ipa": "/ˈkɑːnɪfərz/",
+    "pos": "n.",
+    "common": "n. 针叶树（conifer 的复数）",
+    "ex": "Researchers studied how fires spread through California's conifers.",
+    "exCn": "研究人员研究了火灾如何在加利福尼亚的针叶林中蔓延。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "doubtful",
+    "ipa": "/ˈdaʊtfl/",
+    "pos": "adj.",
+    "common": "adj. 怀疑的，不确定的；令人怀疑的",
+    "ex": "The author is doubtful about museums turning into selfie spots.",
+    "exCn": "作者对博物馆变成自拍点持怀疑态度。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "ironically",
+    "ipa": "/aɪˈrɑːnɪkli/",
+    "pos": "adv.",
+    "common": "adv. 讽刺地；具有讽刺意味的是",
+    "ex": "Ironically, stopping all fires has made later wildfires worse.",
+    "exCn": "具有讽刺意味的是，扑灭所有火灾反而让后来的野火更严重。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "proposal",
+    "ipa": "/prəˈpoʊzl/",
+    "pos": "n.",
+    "common": "n. 提议，建议；方案；求婚",
+    "ex": "The key proposal is to bring back low-severity fires.",
+    "exCn": "关键提议是重新引入低强度火灾。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "reduction",
+    "ipa": "/rɪˈdʌkʃn/",
+    "pos": "n.",
+    "common": "n. 减少，降低；削减",
+    "ex": "The study found a clear reduction in future fire severity.",
+    "exCn": "研究发现未来火灾的严重程度明显降低。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "researchers",
+    "ipa": "/rɪˈsɜːrtʃərz/",
+    "pos": "n.",
+    "common": "n. 研究人员，调查者（researcher 的复数）",
+    "ex": "Researchers used satellite data to measure fire severity in California.",
+    "exCn": "研究人员利用卫星数据测量加利福尼亚的火灾严重程度。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "simulations",
+    "ipa": "/ˌsɪmjuˈleɪʃnz/",
+    "pos": "n.",
+    "common": "n. 模拟，仿真（simulation 的复数）",
+    "ex": "Their simulations assume that fire treatments are not well targeted.",
+    "exCn": "他们的模拟假设火灾处理措施并没有很好地锁定目标。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "stanford",
+    "ipa": "/ˈstænfərd/",
+    "pos": "n.",
+    "common": "专有名词：地名/校名，斯坦福（Stanford，指美国斯坦福大学）",
+    "ex": "A study published by Stanford suggests reintroducing beneficial fires.",
+    "exCn": "斯坦福大学发表的一项研究建议重新引入有益火灾。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "supportive",
+    "ipa": "/səˈpɔːrtɪv/",
+    "pos": "adj.",
+    "common": "adj. 支持的，赞同的；给予帮助的",
+    "ex": "The author seems supportive of allowing selfies in museums.",
+    "exCn": "作者似乎支持在博物馆内允许自拍。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "unburned",
+    "ipa": "/ˌʌnˈbɜːrnd/",
+    "pos": "adj.",
+    "common": "adj. 未燃烧的，未烧过的",
+    "ex": "Low-severity fires also reduced risk in unburned regions nearby.",
+    "exCn": "低强度火灾也降低了附近未过火地区的风险。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "controlling",
+    "ipa": "/kənˈtroʊlɪŋ/",
+    "pos": "v. & adj.",
+    "common": "control 的现在分词；v. 控制，支配；adj. 控制欲强的",
+    "ex": "Weather conditions greatly affect the effectiveness in controlling wildfires.",
+    "exCn": "天气条件极大地影响控制野火的有效性。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "effectiveness",
+    "ipa": "/ɪˈfektɪvnəs/",
+    "pos": "n.",
+    "common": "n. 有效性，效力；效果",
+    "ex": "The team tested the effectiveness of low-severity fires.",
+    "exCn": "该团队检验了低强度火灾的有效性。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "happier",
+    "ipa": "/ˈhæpiər/",
+    "pos": "adj.",
+    "common": "adj. happy 的比较级；更快乐的，更幸福的",
+    "ex": "Working in the garden made her happier and healthier.",
+    "exCn": "在花园里劳作让她更快乐、更健康。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "healthier",
+    "ipa": "/ˈhelθiər/",
+    "pos": "adj.",
+    "common": "adj. healthy 的比较级；更健康的",
+    "ex": "She felt healthier after months of gardening and gentle exercise.",
+    "exCn": "经过几个月的园艺劳动和适度锻炼，她感觉更健康了。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "oddly",
+    "ipa": "/ˈɑːdli/",
+    "pos": "adv.",
+    "common": "adv. 奇怪地，古怪地；奇怪的是",
+    "ex": "Oddly, she felt calm even when many mistakes happened.",
+    "exCn": "奇怪的是，即使出了很多错，她依然感到平静。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "tricky",
+    "ipa": "/ˈtrɪki/",
+    "pos": "adj.",
+    "common": "adj. 棘手的，难对付的；狡猾的",
+    "ex": "Gardening can be tricky for someone with no experience.",
+    "exCn": "对于没有经验的人来说，园艺可能很棘手。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "gong",
+    "ipa": "/ɡɔːŋ/",
+    "pos": "n.",
+    "common": "n. 锣；也可作姓氏（Gong，龚/宫）",
+    "ex": "A loud gong announced the start of the ceremony.",
+    "exCn": "响亮的锣声宣布仪式开始。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "socializing",
+    "ipa": "/ˈsoʊʃəlaɪzɪŋ/",
+    "pos": "v.",
+    "common": "socialize 的现在分词；进行社交活动，交际",
+    "ex": "She enjoys cooking and socializing with friends at weekends.",
+    "exCn": "她喜欢在周末做饭并与朋友社交。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "tiredness",
+    "ipa": "/ˈtaɪərdnəs/",
+    "pos": "n.",
+    "common": "n. 疲劳，疲倦；厌倦",
+    "ex": "A comfortable tiredness came after hours of cooking and chatting.",
+    "exCn": "几个小时的做饭和聊天之后，一种舒适的疲倦感袭来。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "unmarked",
+    "ipa": "/ˌʌnˈmɑːrkt/",
+    "pos": "adj.",
+    "common": "adj. 无标记的；未被注意到的，未庆祝的",
+    "ex": "The Chinese New Year often passes unmarked at her American office.",
+    "exCn": "在她的美国办公室里，中国新年常常悄无声息地过去。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "david",
+    "ipa": "/ˈdeɪvɪd/",
+    "pos": "n.",
+    "common": "专有名词：人名，戴维，大卫（David，男子名）",
+    "ex": "The letter to David invited him to visit Wuxi next month.",
+    "exCn": "给戴维的信邀请他下个月访问无锡。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "abdelazem",
+    "ipa": "/ˌæbdəlˈæzəm/",
+    "pos": "n.",
+    "common": "专有名词：姓氏，阿卜杜勒阿齐姆（Abdelazem，音译“阿卜杜勒阿齐姆”）",
+    "ex": "Shahenda Abdelazem, an Egyptian student, loved the smart glasses.",
+    "exCn": "埃及学生莎亨达·阿卜杜勒阿齐姆很喜欢那副智能眼镜。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "agibot",
+    "ipa": "/ˈædʒibɑːt/",
+    "pos": "n.",
+    "common": "专有名词：品牌名，智元机器人（AgiBot，音译“阿吉博特”）",
+    "ex": "The guests visited the AgiBot Player Base in Wuxi.",
+    "exCn": "客人们参观了位于无锡的智元机器人玩家基地。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "ave",
+    "ipa": "/ˈævənuː/",
+    "pos": "abbr.",
+    "common": "abbr. 大街（avenue 的缩写，常用于地址中）",
+    "ex": "The address on the envelope ended with Fifth Ave.",
+    "exCn": "信封上的地址以第五大道结尾。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "comprising",
+    "ipa": "/kəmˈpraɪzɪŋ/",
+    "pos": "v.",
+    "common": "comprise 的现在分词；由……组成，包含",
+    "ex": "The eight guests, comprising influencers and students, toured Wuxi.",
+    "exCn": "这八位客人由网红和学生组成，他们游览了无锡。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "digit",
+    "ipa": "/ˈdɪdʒɪt/",
+    "pos": "n.",
+    "common": "n. 数字（0 到 9 中的任一个）；手指，脚趾",
+    "ex": "The product code has six digits and two letters.",
+    "exCn": "产品代码由六位数字和两个字母组成。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "dzimano",
+    "ipa": "/dzɪˈmɑːnoʊ/",
+    "pos": "n.",
+    "common": "专有名词：姓氏，齐马诺（Dzimano，音译“齐马诺”）",
+    "ex": "Ethan Dzimano said people can use these robots today.",
+    "exCn": "伊桑·齐马诺说人们如今就能使用这些机器人。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "ethan",
+    "ipa": "/ˈiːθən/",
+    "pos": "n.",
+    "common": "专有名词：人名，伊桑（Ethan，男子名）",
+    "ex": "Ethan Dzimano, a Zimbabwean student, toured the AI exhibitions.",
+    "exCn": "津巴布韦学生伊桑·齐马诺参观了人工智能展览。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "hua",
+    "ipa": "/ˈhwɑː/",
+    "pos": "n.",
+    "common": "专有名词：人名用字，华（如 Li Hua 李华，音译“华”）",
+    "ex": "Li Hua wrote a letter inviting David to visit his city.",
+    "exCn": "李华写了一封信，邀请戴维来他的城市游玩。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "influencers",
+    "ipa": "/ˈɪnfluənsərz/",
+    "pos": "n.",
+    "common": "n. 网红，有影响力的人（influencer 的复数）",
+    "ex": "The group of influencers shared their China trip online.",
+    "exCn": "这群网红在网上分享了他们的中国之行。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "jiangsu",
+    "ipa": "/ˌdʒiæŋˈsuː/",
+    "pos": "n.",
+    "common": "专有名词：地名，江苏省（中国，Jiangsu）",
+    "ex": "Wuxi is a city in Jiangsu province, east of Nanjing.",
+    "exCn": "无锡是江苏省的一座城市，位于南京以东。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "payment",
+    "ipa": "/ˈpeɪmənt/",
+    "pos": "n.",
+    "common": "n. 支付，付款；款项",
+    "ex": "The glasses support voice-activated payment in real time.",
+    "exCn": "这副眼镜支持实时语音激活支付。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "shahenda",
+    "ipa": "/ʃəˈhendə/",
+    "pos": "n.",
+    "common": "专有名词：人名，莎亨达（Shahenda，女子名，音译“莎亨达”）",
+    "ex": "Shahenda tried the smart glasses and smiled with delight.",
+    "exCn": "莎亨达试戴了那副智能眼镜，高兴地笑了。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "wuxi",
+    "ipa": "/ˈwuːʃiː/",
+    "pos": "n.",
+    "common": "专有名词：地名，无锡（中国江苏省城市）",
+    "ex": "Eight international guests toured Wuxi on July 6th.",
+    "exCn": "八位国际客人于7月6日游览了无锡。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "yadea",
+    "ipa": "/ˈjɑːdiə/",
+    "pos": "n.",
+    "common": "专有名词：品牌名，雅迪（Yadea，电动车品牌，音译“雅迪”）",
+    "ex": "The visitors also stopped at the Yadea Technology Group.",
+    "exCn": "客人们还参观了雅迪科技集团。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "zimbabwean",
+    "ipa": "/zɪmˈbɑːbwiən/",
+    "pos": "adj. & n.",
+    "common": "adj. 津巴布韦的；n. 津巴布韦人（源自地名 Zimbabwe）",
+    "ex": "The Zimbabwean student was amazed by the smart devices.",
+    "exCn": "这名津巴布韦学生对智能设备感到惊叹。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "leo",
+    "ipa": "/ˈliːoʊ/",
+    "pos": "n.",
+    "common": "专有名词：人名，利奥（Leo，男子名）",
+    "ex": "Leo wanted an astronomical telescope for his sixth birthday.",
+    "exCn": "利奥六岁生日时想要一架天文望远镜。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "marlow",
+    "ipa": "/ˈmɑːrloʊ/",
+    "pos": "n.",
+    "common": "专有名词：人名，马洛（Marlow，女子名）",
+    "ex": "Marlow hid the birthday gift box behind the sofa.",
+    "exCn": "马洛把生日礼物盒藏在沙发后面。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "olivia",
+    "ipa": "/əˈlɪviə/",
+    "pos": "n.",
+    "common": "专有名词：人名，奥利维娅（Olivia，女子名）",
+    "ex": "Olivia barely used the telescope her father bought her.",
+    "exCn": "奥利维娅几乎没用过父亲给她买的望远镜。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "gavin",
+    "ipa": "/ˈɡævɪn/",
+    "pos": "n.",
+    "common": "专有名词：人名，加文（Gavin，男子名）",
+    "ex": "Gavin offered his daughter's telescope to help Marlow.",
+    "exCn": "加文提出用他女儿的望远镜来帮助马洛。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "tripod",
+    "ipa": "/ˈtraɪpɑːd/",
+    "pos": "n.",
+    "common": "n. 三脚架",
+    "ex": "The box held only a tripod, not the telescope tube.",
+    "exCn": "盒子里只有一个三脚架，没有望远镜主镜筒。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "awaited",
+    "ipa": "/əˈweɪtɪd/",
+    "pos": "v. & adj.",
+    "common": "await 的过去式/过去分词；等待，期待（much-awaited 意为“期盼已久的”）",
+    "ex": "She awaited the delivery of the missing telescope tube.",
+    "exCn": "她等待着缺失的望远镜镜筒送达。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "despair",
+    "ipa": "/dɪˈsper/",
+    "pos": "n. & v.",
+    "common": "n. 绝望；v. 绝望，失去希望",
+    "ex": "Overwhelmed with despair, Marlow posted about the problem online.",
+    "exCn": "马洛绝望之下在网上发帖讲述了这个难题。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "eve",
+    "ipa": "/iːv/",
+    "pos": "n.",
+    "common": "n. 前夕，前夜；（Eve）夏娃（女子名）",
+    "ex": "On the eve of her son's birthday, Marlow prepared surprises.",
+    "exCn": "在儿子生日前夕，马洛准备了惊喜。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "locate",
+    "ipa": "/ˈloʊkeɪt/",
+    "pos": "v.",
+    "common": "v. 找到，查明……的位置；使坐落于",
+    "ex": "She tried to locate a shop still open late at night.",
+    "exCn": "她试图找到一家深夜仍营业的商店。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "neha",
+    "ipa": "/ˈneɪhɑː/",
+    "pos": "n.",
+    "common": "专有名词：人名，内哈（Neha，女子名）",
+    "ex": "Neha was still awake when Gavin knocked at her door.",
+    "exCn": "加文敲门时，内哈还醒着。",
+    "cat": "专有名词"
+  },
+  {
+    "w": "spotted",
+    "ipa": "/ˈspɑːtɪd/",
+    "pos": "v. & adj.",
+    "common": "spot 的过去式/过去分词；发现，注意到；adj. 有斑点的",
+    "ex": "Marlow spotted the missing detail on the receipt at last.",
+    "exCn": "马洛终于在收据上发现了遗漏的细节。",
+    "cat": "真题补充"
+  },
+  {
+    "w": "qipao",
+    "ipa": "/ˈtʃiːpaʊ/",
+    "pos": "n.",
+    "common": "n. 旗袍（中国传统女装，音译自“旗袍”）",
+    "ex": "She wears a red qipao to work on Chinese New Year.",
+    "exCn": "中国新年时她穿一件红色旗袍去上班。",
+    "cat": "真题补充"
+  }
+]

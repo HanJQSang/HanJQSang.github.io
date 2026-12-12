@@ -752,6 +752,23 @@ textarea { resize: vertical; min-height: 96px; line-height: 1.7; }
   font-weight: 700;
 }
 .fc-forms { margin: 6px 0 10px; }
+.fb-colloc {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-soft-2);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.fb-colloc .fb-label { color: var(--primary-ink); flex: 0 0 auto; }
+.fb-colloc-list { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.fb-colloc-list .ph-item b { color: var(--primary-ink); font-weight: 700; }
+.fb-colloc-list .ph-item span { color: var(--ink-2); margin-left: 6px; }
+.fc-body .fb-colloc { margin: 10px 0; }
 .q-cn {
   font-size: clamp(20px, 3.2vw, 26px);
   font-weight: 600;

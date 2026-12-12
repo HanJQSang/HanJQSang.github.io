@@ -10,12 +10,13 @@
   var DAY = 24 * 60 * 60 * 1000;
 
   /* ------------------------- 词库 ------------------------- */
-  var CAT = { A: '熟词生义', B: '核心动词名词', C: '高频抽象词', D: '阅读高频', G: '高考核心3500', C6: '六级词汇' };
+  var CAT = { A: '熟词生义', B: '核心动词名词', C: '高频抽象词', D: '阅读高频', G: '高考核心3500', C6: '六级词汇', P: '小学词汇', J: '初中词汇', X: '真题补充' };
   var bank = (window.WORDBANK || []).map(function (e) {
     return {
       w: e.w, ipa: e.ipa, pos: e.pos, common: e.common, rare: e.rare,
       ex: e.ex, exCn: e.exCn, src: e.src, cat: CAT[e.src] || e.cat || '高频词',
-      vf: e.vf || null, pl: e.pl || '', cet6: !!e.cet6
+      vf: e.vf || null, pl: e.pl || '', ph: e.ph || [],
+      cet6: !!e.cet6, pri: !!e.pri, jun: !!e.jun
     };
   });
   var bankMap = new Map();
@@ -259,8 +260,69 @@
   };
 
   /* ------------------------- 单词提取 ------------------------- */
+  var CONTRACTIONS = {
+    "don't": 'do', dont: 'do', "doesn't": 'do', doesnt: 'do', "didn't": 'do', didnt: 'do',
+    "won't": 'will', wont: 'will', "can't": 'can', cant: 'can', "couldn't": 'could', couldnt: 'could',
+    "shouldn't": 'should', shouldnt: 'should', "wouldn't": 'would', wouldnt: 'would',
+    "isn't": 'be', isnt: 'be', "aren't": 'be', arent: 'be', "wasn't": 'be', wasnt: 'be', "weren't": 'be', werent: 'be',
+    "haven't": 'have', havent: 'have', "hasn't": 'have', hasnt: 'have', "hadn't": 'have', hadnt: 'have',
+    "i'm": 'i', im: 'i', "i've": 'i', ive: 'i', "i'll": 'i', "i'd": 'i',
+    "you're": 'you', youre: 'you', "you've": 'you', "you'll": 'you', "you'd": 'you',
+    "we're": 'we', "we've": 'we', "we'll": 'we', "we'd": 'we',
+    "they're": 'they', theyre: 'they', "they've": 'they', "they'll": 'they', "they'd": 'they',
+    "he's": 'he', "she's": 'she', "it's": 'it', its: 'it', "that's": 'that', "there's": 'there',
+    "here's": 'here', "what's": 'what', whats: 'what', "who's": 'who', "let's": 'let'
+  };
+  function normalizeApostropheWord(word) {
+    var w = String(word || '').toLowerCase();
+    if (CONTRACTIONS[w] !== undefined) return CONTRACTIONS[w];
+    if (/'s$/.test(w) && w.length > 3) return w.slice(0, -2);
+    if (/'$/.test(w)) return w.slice(0, -1);
+    return w;
+  }
+  function knownPart(part) {
+    if (part.length < 2) return false;
+    if (STOP.has(part) || bankMap.has(part) || formIndex.has(part)) return true;
+    return !!findBank(part);
+  }
+  /* 修复 OCR 行尾丢空格产生的粘连词：homefor → home for，presentan → present an */
+  function segmentKnownWord(word) {
+    if (word.length < 7) return null;
+    var n = word.length;
+    var best = new Array(n + 1).fill(null);
+    best[0] = { parts: [], bank: 0 };
+    for (var i = 1; i <= n; i++) {
+      var chosen = null;
+      for (var j = 0; j < i; j++) {
+        if (!best[j]) continue;
+        var part = word.slice(j, i);
+        if (part.length < 2 || part.length > 0 && !/[aeiouy]/.test(part)) continue;
+        var inBank = bankMap.has(part) || formIndex.has(part) || IRREGULAR[part] || !!findBank(part);
+        var stop = STOP.has(part);
+        if (!inBank && !stop) continue;
+        var cand = { parts: best[j].parts.concat(part), bank: best[j].bank + (inBank ? 1 : 0) };
+        var candScore = cand.bank * 10 - cand.parts.length;
+        var chosenScore = chosen ? chosen.bank * 10 - chosen.parts.length : -999;
+        if (!chosen || candScore > chosenScore) chosen = cand;
+      }
+      best[i] = chosen;
+    }
+    var res = best[n];
+    if (res && res.parts.length >= 2 && res.bank >= 1) return res.parts;
+    return null;
+  }
   function extractWords(text) {
     var map = new Map();
+    function addToken(t) {
+      if (t.length < 3) return;
+      if (!/^[A-Za-z][A-Za-z']*$/.test(t)) return;
+      var lower = t.toLowerCase();
+      lower = normalizeApostropheWord(lower);
+      if (!lower || lower.length < 3 || STOP.has(lower)) return;
+      var rec = map.get(lower);
+      if (!rec) { map.set(lower, { key: lower, raw: lower, count: 1 }); }
+      else rec.count++;
+    }
     var re = /[A-Za-z][A-Za-z'’\-]*/g;
     var m;
     while ((m = re.exec(String(text || '')))) {
@@ -269,13 +331,10 @@
       var pieces = parts.length > 1 ? parts : [raw];
       for (var i = 0; i < pieces.length; i++) {
         var t = pieces[i].replace(/^'+|'+$/g, '');
-        if (t.length < 3) continue;
-        if (!/^[A-Za-z][A-Za-z']*$/.test(t)) continue;
-        var lower = t.toLowerCase();
-        if (STOP.has(lower)) continue;
-        var rec = map.get(lower);
-        if (!rec) { map.set(lower, { key: lower, raw: t, count: 1 }); }
-        else rec.count++;
+        var normalized = normalizeApostropheWord(t);
+        var split = (/^[a-z]{7,}$/.test(normalized) && !knownPart(normalized)) ? segmentKnownWord(normalized) : null;
+        if (split) split.forEach(addToken);
+        else addToken(t);
       }
     }
     return Array.from(map.values());
@@ -349,11 +408,16 @@
   }
 
   /* ------------------------- 内置词书：高考 3500 / 六级词汇 ------------------------- */
-  var BUILTIN_NAMES = { gk: '内置 · 高考 3500 词', cet6: '内置 · 六级词汇' };
+  var BUILTIN_NAMES = {
+    basic: '内置 · 小学初中基础词',
+    gk: '内置 · 高考 3500 词',
+    cet6: '内置 · 六级词汇'
+  };
   function builtinTypeOf(d) {
     if (!d) return null;
     if (d.builtinType) return d.builtinType;
     if (String(d.name || '').indexOf('六级') !== -1) return 'cet6';
+    if (/小学|初中/.test(String(d.name || ''))) return 'basic';
     return 'gk';
   }
   function findBuiltinDeck(type) {
@@ -375,7 +439,16 @@
           return a.w.toLowerCase().localeCompare(b.w.toLowerCase());
         });
     }
-    return bank.filter(function (e) { return e.src !== 'C6'; })
+    if (type === 'basic') {
+      return bank.filter(function (e) { return e.pri || e.jun; })
+        .sort(function (a, b) {
+          var ca = a.src === 'P' ? 0 : (a.src === 'J' ? 1 : 2);
+          var cb = b.src === 'P' ? 0 : (b.src === 'J' ? 1 : 2);
+          if (ca !== cb) return ca - cb;
+          return a.w.toLowerCase().localeCompare(b.w.toLowerCase());
+        });
+    }
+    return bank.filter(function (e) { return e.src !== 'C6' && e.src !== 'X'; })
       .sort(function (a, b) {
         var ca = a.src === 'G' ? 1 : 0;
         var cb = b.src === 'G' ? 1 : 0;
@@ -460,6 +533,7 @@
       exCn: merged.exCn || '',
       vf: merged.vf || null,
       pl: merged.pl || '',
+      ph: merged.ph || [],
       cat: bankEntry ? bankEntry.cat : '未收录',
       bank: !!bankEntry,
       customOnly: !bankEntry && !dw.custom,
