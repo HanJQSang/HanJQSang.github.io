@@ -1,23 +1,35 @@
 /* =========================================================
-   斩词 · 浏览器图片识词（纯静态，可部署 GitHub Pages）
-   使用 Tesseract.js 在线加载识别引擎（首次约 4MB 语言包，之后走缓存）
-   无需任何后端 / 本地服务
+   斩词 · 浏览器图片识词（纯静态，在线 / 离线都可用）
+   内置 Tesseract.js 引擎、WASM core 与英文语言包，不依赖 CDN
    ========================================================= */
 (function () {
   'use strict';
   var ZC = window.ZC;
   if (!ZC) return;
 
-  /* 库文件 CDN（依次尝试） */
+  var LOCAL_BASE = (function () {
+    try { return new URL('js/vendor/tesseract/', document.baseURI).href; }
+    catch (e) { return 'js/vendor/tesseract/'; }
+  })();
+
+  /* 优先加载本地内置引擎；只有本地文件缺失时才尝试 CDN */
   var LIB_CDNS = [
-    'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',
-    'https://fastly.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',
-    'https://unpkg.com/tesseract.js@5/dist/tesseract.min.js',
-    'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js'
+    LOCAL_BASE + 'tesseract.min.js',
+    'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',
+    'https://fastly.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',
+    'https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js'
   ];
 
-  /* 识别引擎配置（依次尝试）：worker / 核心 wasm / 英文语言包 */
+  /* 识别引擎配置（依次尝试）：本地离线引擎优先 */
   var ENGINES = [
+    {
+      name: '本地离线引擎',
+      options: {
+        workerPath: LOCAL_BASE + 'worker.min.js',
+        corePath: LOCAL_BASE + 'tesseract-core-lstm.wasm.js',
+        langPath: LOCAL_BASE + 'tessdata/'
+      }
+    },
     {
       name: '默认 CDN',
       options: {}
@@ -123,7 +135,7 @@
     var map = {
       'loading tesseract core': '正在下载识别核心…',
       'initializing tesseract': '正在初始化识别引擎…',
-      'loading language traineddata': '正在下载英文语言包（首次约 4MB）…',
+      'loading language traineddata': '正在加载内置英文语言包…',
       'initializing api': '正在准备识别…',
       'recognizing text': '正在识别文字…'
     };
@@ -180,7 +192,7 @@
           if (window.Tesseract) return window.Tesseract;
         } catch (e) { lastErr = e; lastErr = lastErr; }
       }
-      throw ocrError('识词引擎加载失败，请检查网络后重试（首次使用需要下载约 4MB 识别数据）。也可以直接粘贴文本。', 'ENGINE_LOAD');
+      throw ocrError('识词引擎加载失败：请确认 js/vendor/tesseract 内的引擎文件完整（离线部署需要这些文件），也可以直接粘贴文本。', 'ENGINE_LOAD');
     })();
     libPromise.catch(function () { libPromise = null; });
     return libPromise;
@@ -765,13 +777,10 @@
     var profiles = options.mode === 'document' ? DOC_PROFILES : PROFILES;
     currentProgress = onProgress || null;
     try {
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-        throw ocrError('当前设备没有联网。图片识词需要联网加载识别引擎（首次约 4MB），可以连接网络后重试，或直接粘贴文本。', 'OFFLINE');
-      }
       if (onProgress) onProgress(0.02, '正在读取并优化图片…', true);
       var prepared = await prepareFile(file);
       ZC.ocr.lastPrep = { width: prepared.width, height: prepared.height, skew: prepared.skew, cropped: prepared.cropped };
-      if (onProgress) onProgress(0.04, '正在加载识词引擎（首次约 4MB）…', true);
+      if (onProgress) onProgress(0.04, '正在加载内置识词引擎…', true);
       await loadLibrary();
       var engines = orderedEngines();
       var lastErr = null;
@@ -966,6 +975,6 @@
     isReady: function () { return !!worker; },
     backend: 'cdn',
     engine: function () { return workerEngineName; },
-    description: '浏览器在线识词（Tesseract.js，需要联网）'
+    description: '浏览器内置离线识词（Tesseract.js + 本地英文语言包）'
   };
 })();

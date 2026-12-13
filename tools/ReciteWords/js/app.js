@@ -31,6 +31,26 @@
     lastOcrRender: 0
   };
 
+  /* 听音复习：词表来自《高考3500词汇复习》，读音由浏览器语音合成实时生成 */
+  var audioState = {
+    group: 0,
+    current: -1,
+    queue: [],
+    token: 0,
+    playing: false,
+    hideMeaning: false,
+    revealed: {},
+    rate: 1,
+    font: 16
+  };
+  var audioPlayer = null;
+  try {
+    var savedRate = parseFloat(window.localStorage.getItem('zhanci_audio_rate'));
+    if (savedRate >= 0.25 && savedRate <= 2) audioState.rate = savedRate;
+    var savedFont = parseInt(window.localStorage.getItem('zhanci_audio_font'), 10);
+    if (savedFont >= 13 && savedFont <= 28) audioState.font = savedFont;
+  } catch (ePref) { /* ignore */ }
+
   /* ------------------------- 基础 UI ------------------------- */
   function toast(msg, kind) {
     var wrap = $('#toast-wrap');
@@ -129,6 +149,7 @@
     var html = '';
     try {
       switch (ui.view) {
+        case 'audio': html = viewAudio(); break;
         case 'learn': html = viewLearn(); break;
         case 'quiz': html = viewQuiz(); break;
         case 'review': html = viewReview(); break;
@@ -142,9 +163,11 @@
     }
     root.innerHTML = html;
     ui.ready = true;
+    if (ui.view === 'audio') audioMarkRows();
   }
 
   function go(view) {
+    if (view !== 'audio') stopAudioReview();
     if (view === 'review' && ui.reviewSession && ui.reviewSession.done) ui.reviewSession = null;
     if (view === 'learn' && ui.learn && ui.learn.done && ui.learn.mode === 'alllearned') ui.learn = null;
     if (view === 'quiz' && ui.quiz && ui.quiz.done) { /* 保留结果页，用户可点「再来一组」 */ }
@@ -156,13 +179,13 @@
 
   /* ------------------------- 导入页 ------------------------- */
   function backendPill() {
-    return '<span class="backend-pill on">● 在线识词 · 首次需联网</span>';
+    return '<span class="backend-pill on">● 内置离线识词引擎</span>';
   }
 
   function backendHint() {
-    var tip = '图片识词在浏览器里完成（Tesseract.js）：首次识别需要联网下载约 4MB 英文语言包，之后会快很多；识别后可以自由勾选要背的单词。';
+    var tip = '图片识词在浏览器里完成：Tesseract.js 引擎和英文语言包已内置在本地（js/vendor/tesseract），可断网使用；识别后可以自由勾选要背的单词。';
     if (typeof location !== 'undefined' && location.protocol === 'file:') {
-      tip += ' 当前是本地文件方式打开，建议部署到 GitHub Pages / 用手机打开线上地址以获得完整体验。';
+      tip += ' 当前是直接双击 HTML 打开：学习/复习可用，但识词引擎需要本地 HTTP 服务，请双击「本地启动.bat」或运行 python -m http.server 8000 后再访问。';
     }
     return tip;
   }
@@ -576,6 +599,208 @@
       '</div></div>';
   }
 
+  /* ------------------------- 听音复习（3500 词表 + 实时语音合成） ------------------------- */
+  function audioItems() {
+    return (window.ZC_AUDIO && Array.isArray(window.ZC_AUDIO.items)) ? window.ZC_AUDIO.items : [];
+  }
+  function audioGroups() {
+    return (window.ZC_AUDIO && Array.isArray(window.ZC_AUDIO.groups)) ? window.ZC_AUDIO.groups : [];
+  }
+  function currentAudioGroup() {
+    var gs = audioGroups();
+    if (!gs.length) return { label: '音频词表', start: 0, end: 0 };
+    return gs[Math.min(audioState.group, gs.length - 1)] || gs[0];
+  }
+  function saveAudioPrefs() {
+    try {
+      window.localStorage.setItem('zhanci_audio_rate', String(audioState.rate));
+      window.localStorage.setItem('zhanci_audio_font', String(audioState.font));
+    } catch (e) { /* ignore */ }
+  }
+  function setAudioRate(rate) {
+    rate = Number(rate);
+    if (!isFinite(rate)) return;
+    audioState.rate = Math.min(2, Math.max(0.25, Math.round(rate * 100) / 100));
+    if (audioPlayer) {
+      try { audioPlayer.playbackRate = audioState.rate; audioPlayer.preservesPitch = true; } catch (e) { /* ignore */ }
+    }
+    saveAudioPrefs();
+  }
+  function setAudioFont(size) {
+    audioState.font = Math.min(28, Math.max(13, Math.round(Number(size) || 16)));
+    saveAudioPrefs();
+  }
+  function audioSetGroup(idx) {
+    var gs = audioGroups();
+    idx = Math.max(0, Math.min(gs.length - 1, Number(idx) || 0));
+    stopAudioReview();
+    audioState.group = idx;
+    audioState.revealed = {};
+    render();
+  }
+  function audioStepGroup(delta) {
+    audioSetGroup(audioState.group + delta);
+  }
+  function audioCancelCurrent() {
+    audioState.token++;
+    audioState.playing = false;
+    if (audioPlayer) {
+      try { audioPlayer.onended = null; audioPlayer.onerror = null; audioPlayer.pause(); } catch (e) { /* ignore */ }
+      audioPlayer = null;
+    }
+    try { window.speechSynthesis.cancel(); } catch (e2) { /* ignore */ }
+  }
+  function stopAudioReview() {
+    audioState.queue = [];
+    audioState.current = -1;
+    audioCancelCurrent();
+    audioMarkRows();
+  }
+  function audioMarkRows() {
+    $$('.audio-row').forEach(function (row) {
+      var i = Number(row.getAttribute('data-index'));
+      var active = i === audioState.current;
+      row.classList.toggle('playing', active);
+      var btn = row.querySelector('[data-act="audio-play"]');
+      if (btn) btn.textContent = active && audioState.playing ? '⏸' : '▶';
+    });
+  }
+  function audioTtsFallback(item, done, token) {
+    if (token !== audioState.token) return;
+    if (!('speechSynthesis' in window)) {
+      toast('当前浏览器不支持语音合成，请换用 Chrome / Edge / Safari 等支持朗读的浏览器', 'error');
+      done();
+      return;
+    }
+    try {
+      var u = new SpeechSynthesisUtterance(String(item.w || ''));
+      u.lang = 'en-US';
+      u.rate = Math.min(2, Math.max(0.3, audioState.rate));
+      try {
+        var vs = window.speechSynthesis.getVoices() || [];
+        var en = vs.filter(function (v) { return /^en[-_]/i.test(v.lang || ''); });
+        var preferred = en.find(function (v) { return /aria|jenny|natural|samantha|google|zira|david/i.test(v.name || ''); });
+        if (preferred || en[0]) u.voice = preferred || en[0];
+      } catch (eVoice) { /* ignore */ }
+      u.onend = done;
+      u.onerror = done;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      setTimeout(done, 1200);
+    }
+  }
+  function audioPlayIndex(absIndex, queue) {
+    var all = audioItems();
+    var item = all[absIndex];
+    if (!item) return;
+    audioCancelCurrent();
+    audioState.current = absIndex;
+    audioState.playing = true;
+    audioState.queue = Array.isArray(queue) ? queue.slice() : [];
+    var token = audioState.token;
+    audioMarkRows();
+    var row = document.querySelector('.audio-row[data-index="' + absIndex + '"]');
+    if (row && row.scrollIntoView) {
+      try { row.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { /* ignore */ }
+    }
+    var finished = false;
+    function done() {
+      if (finished) return;
+      finished = true;
+      if (token !== audioState.token) return;
+      if (audioState.queue.length) {
+        var next = audioState.queue.shift();
+        audioPlayIndex(next, audioState.queue);
+      } else {
+        audioState.playing = false;
+        audioState.current = -1;
+        audioMarkRows();
+      }
+    }
+    audioTtsFallback(item, done, token);
+  }
+  function audioPlayGroup() {
+    var g = currentAudioGroup();
+    var all = audioItems();
+    var start = Math.max(0, g.start);
+    var end = Math.min(all.length, g.end);
+    if (start >= end) return;
+    var queue = [];
+    for (var i = start + 1; i < end; i++) queue.push(i);
+    audioPlayIndex(start, queue);
+  }
+  function viewAudio() {
+    var all = audioItems();
+    if (!all.length) {
+      return emptyState('🎧', '音频词表未加载', '请确认 js/audio-data.js 存在且未损坏。', '', '', null);
+    }
+    var gs = audioGroups();
+    if (!gs.length) gs = [{ label: '全部', start: 0, end: all.length }];
+    audioState.group = Math.min(audioState.group, gs.length - 1);
+    var g = gs[audioState.group];
+    var start = Math.max(0, g.start);
+    var end = Math.min(all.length, g.end);
+    var rows = [];
+    for (var i = start; i < end; i++) {
+      var it = all[i];
+      var hidden = audioState.hideMeaning && !audioState.revealed[i];
+      rows.push(
+        '<div class="audio-row' + (audioState.current === i ? ' playing' : '') + '" data-index="' + i + '">' +
+        '<button class="audio-play" data-act="audio-play" data-i="' + i + '" title="播放读音" aria-label="播放 ' + esc(it.w) + '">' +
+        (audioState.current === i && audioState.playing ? '⏸' : '▶') + '</button>' +
+        '<div class="audio-main">' +
+        '<div class="audio-top"><span class="audio-word">' + esc(it.w) + '</span>' +
+        (it.ipa ? '<span class="audio-ipa">' + esc(it.ipa) + '</span>' : '') +
+        '</div>' +
+        '<div class="audio-cn' + (hidden ? ' audio-hidden' : '') + '"' + (hidden ? ' data-act="audio-reveal" data-i="' + i + '"' : '') + '>' +
+        (hidden ? '点击显示释义' : esc(it.cn || '')) + '</div>' +
+        '</div></div>'
+      );
+    }
+    var dayOptions = gs.map(function (x, idx) {
+      return '<option value="' + idx + '"' + (idx === audioState.group ? ' selected' : '') + '>' + esc(x.label) +
+        '（' + (Math.min(all.length, x.end) - Math.max(0, x.start)) + ' 词）</option>';
+    }).join('');
+    return '<div class="audio-page" style="--audio-word-size:' + audioState.font + 'px;--audio-cn-size:' + (audioState.font - 2.5) + 'px;--audio-ipa-size:' + Math.max(11, audioState.font - 4) + 'px">' +
+      '<section class="card audio-hero">' +
+      '<div class="audio-hero-main"><div class="audio-kicker">🎧 听音复习 · 高考 3500 词</div>' +
+      '<h2>边听边记，先听音再回想</h2>' +
+      '<p class="muted">共 ' + all.length + ' 个词条，读音由浏览器语音合成现场生成，不打包音频文件。' +
+      '断网也可以听；发音效果取决于设备自带的英文语音。</p></div>' +
+      '<div class="audio-actions"><button class="btn primary" data-act="audio-play-group">▶ 播放本组</button>' +
+      '<button class="btn ghost" data-act="audio-stop">停止</button>' +
+      '<button class="btn ghost" data-act="audio-toggle-meaning">' + (audioState.hideMeaning ? '显示全部释义' : '隐藏释义') + '</button></div>' +
+      '<div class="audio-settings">' +
+      '<div class="audio-setting"><span>倍速</span>' +
+      '<button class="audio-step" data-act="audio-rate-down" title="降低倍速">−</button>' +
+      '<input class="audio-rate-input" id="audio-rate-input" type="number" inputmode="decimal" min="0.25" max="2" step="0.05" value="' + audioState.rate + '" aria-label="播放倍速">' +
+      '<span class="audio-unit">×</span>' +
+      '<button class="audio-step" data-act="audio-rate-up" title="提高倍速">＋</button>' +
+      '</div>' +
+      '<div class="audio-setting"><span>字号</span>' +
+      '<button class="audio-step" data-act="audio-font-down" title="缩小字号">A−</button>' +
+      '<span class="audio-font-label" id="audio-font-label">' + audioState.font + 'px</span>' +
+      '<button class="audio-step" data-act="audio-font-up" title="放大字号">A＋</button>' +
+      '</div>' +
+      '</div>' +
+      '</section>' +
+      '<div class="audio-daybar">' +
+      '<button class="btn ghost small" data-act="audio-prev-group">‹ 上一组</button>' +
+      '<label class="audio-day-select-wrap">选择天数 ' +
+      '<select id="audio-day-select" class="audio-day-select">' + dayOptions + '</select></label>' +
+      '<button class="btn ghost small" data-act="audio-next-group">下一组 ›</button>' +
+      '<span class="muted audio-day-meta">第 ' + (audioState.group + 1) + ' / ' + gs.length + ' 组</span>' +
+      '</div>' +
+      '<div class="card audio-list-card">' +
+      '<div class="audio-list-head"><div><strong>' + esc(g.label) + '</strong><span class="muted"> · ' + (end - start) + ' 词</span></div>' +
+      '<span class="muted">现场语音合成</span></div>' +
+      '<div class="audio-list">' + rows.join('') + '</div>' +
+      '</div>' +
+      '<p class="hint audio-hint">提示：点 ▶ 单独听；「播放本组」会按顺序连播。播放时再次点 ▶ 或「停止」可以打断。</p>' +
+      '</div>';
+  }
+
   function viewLearn() {
     var deck = ZC.getActiveDeck();
     if (!deck) return learnEmptyState();
@@ -961,7 +1186,7 @@
     }).join('') : '<p class="hint">还没有词单，去「导入」上传一张单词表吧。</p>';
 
     var settings = ZC.settings();
-    var backendText = '浏览器在线识词（Tesseract.js，首次需联网下载语言包）';
+    var backendText = '浏览器内置离线识词（Tesseract.js）';
 
     return '<div class="view">' +
       '<div class="stat-grid">' +
@@ -1179,7 +1404,7 @@
       return '摄像头被其他程序占用了，请关闭正在使用摄像头的应用后重试。';
     }
     if (typeof window !== 'undefined' && window.isSecureContext === false) {
-      return '当前页面不是 HTTPS 环境，浏览器不允许调用摄像头。请部署到 GitHub Pages 或使用 localhost 访问。';
+      return '当前页面不是 HTTPS/localhost 环境，浏览器不允许调用摄像头。请使用本地启动器（http://127.0.0.1:8000）或部署到 GitHub Pages。';
     }
     return '无法打开摄像头' + (err && err.message ? '（' + err.message + '）' : '') + '，可以改用上传图片。';
   }
@@ -1399,7 +1624,7 @@
         try { lib.GlobalWorkerOptions.workerSrc = 'js/vendor/pdf.worker.min.js'; } catch (e) { /* ignore */ }
         resolve(lib);
       };
-      s.onerror = function () { reject(new Error('PDF 解析库加载失败，请检查网络')); };
+      s.onerror = function () { reject(new Error('PDF 解析库加载失败，请确认 js/vendor 内的 PDF 文件完整')); };
       document.head.appendChild(s);
     });
     pdfLibPromise.catch(function () { pdfLibPromise = null; });
@@ -1543,7 +1768,7 @@
     }).catch(function (e) {
       console.error(e);
       var msg = (e && e.message) || 'PDF 识词失败';
-      if (e && e.code === 'ENGINE_LOAD') msg = '识词引擎加载失败：请检查网络后重试，或直接粘贴文本。';
+      if (e && e.code === 'ENGINE_LOAD') msg = '识词引擎加载失败：请确认本地 js/vendor/tesseract 文件完整，或直接粘贴文本。';
       ui.ocrStatus = { kind: 'error', text: msg, sub: '可以点「重新识别」再试一次，或把文字粘贴到下方继续。' };
     }).then(function () {
       ui.ocrBusy = false;
@@ -1560,7 +1785,7 @@
     ui.ocrStatus = {
       kind: 'busy',
       text: '正在进行图片识词…',
-      sub: '首次使用会在线加载识别引擎（约 4MB），请保持联网'
+      sub: '正在加载内置引擎与英文语言包，首次会花几秒；完全离线可用'
     };
     render();
     ZC.ocr.recognize(ui.importFile, function (p, label) {
@@ -1571,7 +1796,7 @@
       console.error(e);
       var msg = (e && e.message) || '图片识词失败';
       if (e && e.code === 'ENGINE_LOAD') {
-        msg = '识词引擎加载失败：请检查网络连接后重试，或直接粘贴文本。';
+        msg = '识词引擎加载失败：请确认本地 js/vendor/tesseract 文件完整，或直接粘贴文本。';
       } else if (e && e.code === 'NO_TEXT') {
         msg = '没有从图片里识别到英文单词，试试更清晰、正对拍摄的照片。';
       }
@@ -1627,7 +1852,64 @@
     switch (act) {
       case 'go':
         go(el.getAttribute('data-view'));
-        break;
+        return;
+      case 'audio-group': {
+        audioSetGroup(Number(el.getAttribute('data-g')) || 0);
+        return;
+      }
+      case 'audio-prev-group': {
+        audioStepGroup(-1);
+        return;
+      }
+      case 'audio-next-group': {
+        audioStepGroup(1);
+        return;
+      }
+      case 'audio-rate-down': {
+        setAudioRate(audioState.rate - 0.05);
+        var rateIn = $('#audio-rate-input');
+        if (rateIn) rateIn.value = audioState.rate;
+        return;
+      }
+      case 'audio-rate-up': {
+        setAudioRate(audioState.rate + 0.05);
+        var rateIn2 = $('#audio-rate-input');
+        if (rateIn2) rateIn2.value = audioState.rate;
+        return;
+      }
+      case 'audio-font-down': {
+        setAudioFont(audioState.font - 1);
+        render();
+        return;
+      }
+      case 'audio-font-up': {
+        setAudioFont(audioState.font + 1);
+        render();
+        return;
+      }
+      case 'audio-play': {
+        audioPlayIndex(Number(el.getAttribute('data-i')), []);
+        return;
+      }
+      case 'audio-play-group': {
+        audioPlayGroup();
+        return;
+      }
+      case 'audio-stop': {
+        stopAudioReview();
+        return;
+      }
+      case 'audio-toggle-meaning': {
+        audioState.hideMeaning = !audioState.hideMeaning;
+        audioState.revealed = {};
+        render();
+        return;
+      }
+      case 'audio-reveal': {
+        audioState.revealed[Number(el.getAttribute('data-i'))] = true;
+        render();
+        return;
+      }
       case 'theme':
         toggleTheme();
         break;
@@ -2029,6 +2311,11 @@
       } else if (t.id === 'import-data-input') {
         if (t.files && t.files[0]) importDataFile(t.files[0]);
         t.value = '';
+      } else if (t.id === 'audio-day-select') {
+        audioSetGroup(Number(t.value));
+      } else if (t.id === 'audio-rate-input') {
+        setAudioRate(t.value);
+        t.value = audioState.rate;
       } else if (t.id === 'auto-speak') {
         ZC.setSetting('autoSpeak', !!t.checked);
         toast(t.checked ? '已开启自动发音' : '已关闭自动发音');
@@ -2041,6 +2328,7 @@
       var t = e.target;
       if (!t) return;
       if (t.id === 'paste-input') ui.importText = t.value;
+      else if (t.id === 'audio-rate-input') setAudioRate(t.value);
       else if (t.id === 'rate-range') {
         var label = $('#rate-label');
         if (label) label.textContent = Number(t.value).toFixed(2) + '×';

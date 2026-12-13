@@ -868,9 +868,13 @@
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(String(text || ''));
       u.lang = 'en-US';
-      var rate = opts.rate != null ? opts.rate : (state.settings.rate || 0.9);
-      u.rate = Math.min(1.6, Math.max(0.4, rate));
+      var savedRate = 0;
+      try { savedRate = parseFloat(window.localStorage.getItem('zhanci_audio_rate')); } catch (eRate) { /* ignore */ }
+      var rate = opts.rate != null ? opts.rate :
+        (isFinite(savedRate) && savedRate >= 0.25 && savedRate <= 2 ? savedRate : (state.settings.rate || 0.9));
+      u.rate = Math.min(3, Math.max(0.25, rate));
       u.pitch = 1;
+      if (opts.onend) u.onend = opts.onend;
       var v = pickVoice();
       if (v) u.voice = v;
       window.speechSynthesis.speak(u);

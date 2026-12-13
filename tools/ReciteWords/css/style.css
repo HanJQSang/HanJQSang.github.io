@@ -1453,3 +1453,66 @@ input[type="range"] { accent-color: var(--primary); width: 120px; }
   .study-note, .panel h2 { font-size: 16px; }
   .camera-modal { max-height: 94vh; }
 }
+
+/* 听音复习 */
+.audio-page { display: flex; flex-direction: column; gap: 14px; }
+.audio-hero { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 14px 18px; padding: 20px; }
+.audio-hero-main { min-width: 0; }
+.audio-kicker { color: var(--primary-ink); font-size: 12px; font-weight: 800; letter-spacing: .04em; }
+.audio-hero h2 { margin: 6px 0 7px; font-size: 21px; }
+.audio-hero p { margin: 0; font-size: 13px; line-height: 1.7; }
+.audio-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.audio-settings { display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: 10px 22px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--line); }
+.audio-setting { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.audio-step {
+  min-width: 28px; height: 28px; padding: 0 7px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--card); color: var(--ink); font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.audio-rate-input {
+  width: 58px; height: 28px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--card); color: var(--ink); font: inherit; font-size: 12px; text-align: center;
+}
+.audio-unit { color: var(--muted); font-size: 12px; }
+.audio-font-label { min-width: 38px; text-align: center; color: var(--ink); font-size: 12px; font-weight: 800; }
+.audio-daybar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
+.audio-day-select-wrap { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.audio-day-select {
+  height: 32px; min-width: 150px; max-width: 240px; padding: 0 8px; border: 1px solid var(--line);
+  border-radius: 9px; background: var(--card); color: var(--ink); font: inherit; font-size: 12.5px;
+}
+.audio-day-meta { font-size: 12px; margin-left: auto; }
+.audio-groups { display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: none; }
+.audio-groups::-webkit-scrollbar { display: none; }
+.audio-chip {
+  flex: 0 0 auto; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.audio-chip.active { background: var(--primary-soft); border-color: transparent; color: var(--primary-ink); }
+.audio-list-card { padding: 14px 16px 8px; }
+.audio-list-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.audio-list { display: flex; flex-direction: column; }
+.audio-row { display: flex; align-items: center; gap: 11px; padding: 9px 3px; border-bottom: 1px solid var(--line); }
+.audio-row:last-child { border-bottom: 0; }
+.audio-row.playing { background: var(--primary-soft); border-radius: 10px; }
+.audio-play {
+  flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--card); color: var(--primary-ink); font-size: 13px; cursor: pointer;
+}
+.audio-row.playing .audio-play { background: var(--primary); border-color: transparent; color: #fff; }
+.audio-main { min-width: 0; flex: 1; }
+.audio-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 9px; }
+.audio-word { font-size: var(--audio-word-size, 16px); font-weight: 800; }
+.audio-ipa { color: var(--muted); font-size: var(--audio-ipa-size, 12px); }
+.audio-cn { margin-top: 2px; color: var(--muted); font-size: var(--audio-cn-size, 12.5px); line-height: 1.55; }
+.audio-hidden { color: var(--primary-ink); cursor: pointer; font-weight: 700; }
+.audio-fallback { font-size: 10px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 5px; }
+.audio-hint { margin-top: -4px; }
+@media (max-width: 640px) {
+  .audio-hero { flex-direction: column; padding: 16px; gap: 12px; }
+  .audio-actions { width: 100%; justify-content: flex-start; }
+  .audio-actions .btn { flex: 1 1 auto; }
+  .audio-list-card { padding: 12px 12px 6px; }
+  .audio-settings { gap: 8px 16px; }
+  .audio-daybar { align-items: flex-start; }
+  .audio-day-meta { width: 100%; margin-left: 0; }
+}
