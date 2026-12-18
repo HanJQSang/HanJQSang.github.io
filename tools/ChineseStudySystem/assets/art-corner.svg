@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220" preserveAspectRatio="xMaxYMin meet">
+<defs>
+  <linearGradient id="ac-leaf" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#2c5b80" stop-opacity=".30"/>
+    <stop offset="1" stop-color="#2c5b80" stop-opacity=".10"/>
+  </linearGradient>
+</defs>
+<!-- 竹枝自右上垂入 -->
+<g stroke="#35678d" fill="none" stroke-linecap="round" opacity=".30">
+  <path d="M296 4 C272 26 250 54 232 88 C216 118 204 150 200 184" stroke-width="2.2"/>
+  <path d="M262 34 C246 30 232 32 220 40" stroke-width="1.4"/>
+  <path d="M238 78 C222 72 208 74 196 82" stroke-width="1.4"/>
+  <path d="M214 132 C198 128 184 132 174 142" stroke-width="1.4"/>
+</g>
+<g fill="url(#ac-leaf)">
+  <path d="M262 34 C246 16 226 10 210 14 C228 28 246 38 262 34 Z"/>
+  <path d="M262 34 C276 18 292 12 300 16 C290 32 276 40 262 34 Z"/>
+  <path d="M238 78 C222 62 202 58 188 64 C206 78 224 86 238 78 Z"/>
+  <path d="M238 78 C252 62 270 58 284 64 C268 78 252 86 238 78 Z"/>
+  <path d="M214 132 C198 116 178 112 164 118 C182 132 200 140 214 132 Z"/>
+  <path d="M214 132 C228 116 246 112 260 118 C244 132 228 140 214 132 Z"/>
+  <path d="M202 176 C188 162 170 160 158 166 C174 178 190 184 202 176 Z"/>
+</g>
+<!-- 卷云纹 -->
+<g stroke="#4b7ba6" stroke-width="1.4" fill="none" opacity=".24" stroke-linecap="round">
+  <path d="M18 30 C34 30 38 16 54 16 C70 16 74 30 90 30 C106 30 110 16 126 16"/>
+  <path d="M28 42 C46 42 50 30 66 30 C82 30 86 42 104 42"/>
+  <path d="M18 30 C10 30 8 22 14 17 C20 12 30 16 30 24"/>
+</g>
+<!-- 小朱印 -->
+<g opacity=".5">
+  <rect x="18" y="176" width="30" height="30" rx="2" fill="#b6412f"/>
+  <text x="33" y="197" text-anchor="middle" fill="#fff5ec" font-size="16" font-family="KaiTi,STKaiti,SimSun,serif">启</text>
+</g>
+</svg>

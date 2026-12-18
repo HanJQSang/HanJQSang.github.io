@@ -1,0 +1,155 @@
+/* ============================================================
+   竖版导航（左侧栏）· 企业级界面层
+   ------------------------------------------------------------
+   目标：修复竖版导航下「后台管理」内容被侧栏遮挡 / 页面重叠的问题，
+         并把整体外壳统一为克制、清晰、有层级的上市公司后台风格。
+   加载顺序：style.css → ui-pro.css → ui-nav-left.css（本层最后覆盖）
+   作用范围：仅 body.nav-left（点击顶栏 ⬌ 切换）；文言闯关内部水墨风不变。
+   ============================================================ */
+
+@media (min-width:961px){
+  :root{ --nl-side:216px; --nl-ink:#13334f; --nl-blue:#1f5f96; }
+
+  /* ---------- 外壳：内容区底 + 深色企业侧栏 ---------- */
+  body.nav-left{
+    background:
+      radial-gradient(900px 520px at 100% 0%, #eef5fb 0%, rgba(238,245,251,0) 60%),
+      #f4f7fa;
+    background-attachment:fixed;
+  }
+  body.nav-left .topbar{
+    position:fixed;left:0;top:0;bottom:0;width:var(--nl-side);z-index:90;
+    background:linear-gradient(178deg,#0e2d49 0%,#143c60 52%,#103350 100%);
+    border-right:1px solid rgba(255,255,255,.09);border-bottom:none;
+    box-shadow:8px 0 28px rgba(12,42,70,.16);
+    backdrop-filter:none;
+  }
+  body.nav-left .topbar-inner{
+    flex-direction:column;align-items:stretch;height:100%;max-height:100vh;
+    max-width:none;padding:22px 13px 16px;gap:20px;
+  }
+  body.nav-left .brand{align-items:center;gap:10px;padding:2px 6px 16px;border-bottom:1px solid rgba(255,255,255,.11);}
+  body.nav-left .brand-logo-img{width:42px;height:42px;box-shadow:0 4px 14px rgba(0,0,0,.24);flex:none;}
+  body.nav-left .brand-text{min-width:0;}
+  body.nav-left .brand-text b{color:#fff;font-size:17px;letter-spacing:.1em;}
+  body.nav-left .brand-text span{color:rgba(203,224,241,.62);font-size:9px;line-height:1.5;letter-spacing:.06em;white-space:normal;}
+  body.nav-left .nav{flex-direction:column;align-items:stretch;margin-left:0;width:100%;gap:4px;flex-wrap:nowrap;overflow:visible;}
+  body.nav-left .nav-btn{
+    justify-content:flex-start;position:relative;padding:10px 14px;border-radius:10px;
+    font-size:13.5px;font-weight:600;letter-spacing:.02em;
+    background:transparent;color:rgba(222,236,247,.76);box-shadow:none;
+  }
+  body.nav-left .nav-btn:hover{background:rgba(255,255,255,.09);color:#fff;}
+  body.nav-left .nav-btn.active,body.nav-left .nav-btn.active:hover{
+    background:linear-gradient(90deg,rgba(72,151,214,.34),rgba(72,151,214,.08));color:#fff;box-shadow:none;}
+  body.nav-left .nav-btn.active::before{
+    content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:#ffc389;}
+  body.nav-left .nav-btn .dot{display:none;}
+  body.nav-left .nav-btn.active .dot{display:none;}
+  body.nav-left .bg-caret{color:rgba(222,236,247,.7);}
+  body.nav-left .sfx-btn{
+    align-self:flex-start;width:32px;height:32px;
+    background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.18);color:#e4f0fa;
+  }
+  body.nav-left .sfx-btn:hover{background:rgba(255,255,255,.2);}
+  body.nav-left #btnNavSide{margin-right:6px;}
+  /* 侧栏底部企业标识，撑起留白层级 */
+  body.nav-left .nav{flex:1 1 auto;align-content:start;}
+  body.nav-left .topbar-inner::after{
+    content:"GUANQI ACADEMY\A高中语文素养训练系统";white-space:pre;
+    display:block;margin-top:auto;padding:14px 8px 2px;border-top:1px solid rgba(255,255,255,.11);
+    color:rgba(203,224,241,.45);font-size:10px;line-height:1.7;letter-spacing:.08em;
+  }
+
+  /* ---------- 版心：与侧栏严格对齐，消除压盖 ---------- */
+  body.nav-left .page{
+    margin-left:var(--nl-side);margin-right:auto;max-width:1400px;
+    padding:clamp(20px,2.2vw,30px) clamp(18px,2.3vw,32px) 100px;
+  }
+  /* 悬浮公告条改为静态信息条：不再压住后台管理的座位表 / 表格 */
+  body.nav-left{padding-bottom:0;}
+  body.nav-left .noticebar{
+    position:static;margin-left:var(--nl-side);margin-right:auto;max-width:1400px;
+    padding:0 clamp(18px,2.3vw,32px) 24px;
+  }
+  body.nav-left .noticebar-inner{max-width:1336px;border-radius:12px;background:#fff;border-color:#e3ecf4;box-shadow:0 2px 14px rgba(18,58,92,.05);}
+  body.nav-left .modal-mask{padding-left:calc(var(--nl-side) + 20px);}
+  body.nav-left .reader{padding-left:calc(var(--nl-side) + 22px);}
+
+  /* ---------- 下拉二级菜单：改为侧栏右侧弹出（原本被推到屏幕外） ---------- */
+  body.nav-left .nav-bg .bg-menu{
+    left:calc(100% + 14px);top:-4px;transform:translateY(-6px);
+    min-width:200px;border-radius:12px;box-shadow:0 18px 44px rgba(12,42,70,.22);
+    border:1px solid #dfe9f2;padding:7px;
+  }
+  body.nav-left .nav-bg.open .bg-menu{transform:translateY(0);}
+  body.nav-left .nav-bg .bg-menu::before{
+    content:"";position:absolute;left:-6px;top:20px;width:10px;height:10px;
+    background:#fff;border-left:1px solid #dfe9f2;border-bottom:1px solid #dfe9f2;transform:rotate(45deg);
+  }
+  body.nav-left .bg-menu button{font-size:13px;padding:9px 12px;border-radius:9px;}
+
+  /* ---------- 统一区块标题 / 卡片（后台管理也在版心内了） ---------- */
+  body.nav-left #view-stu .section-head{margin:6px 0 16px;}
+  body.nav-left #view-stu .section-head h2{font-size:clamp(18px,1.5vw,21px);color:var(--nl-ink);letter-spacing:.02em;}
+  body.nav-left #view-stu .section-head p{font-size:12.5px;color:#718ba0;}
+  body.nav-left #view-stu .card{background:#fff;border:1px solid #e3ecf4;border-radius:14px;box-shadow:0 2px 14px rgba(18,58,92,.055);}
+
+  /* ---------- 后台管理：标签页 / 工具条 ---------- */
+  body.nav-left .stu-tabs{
+    width:100%;max-width:100%;flex-wrap:wrap;gap:6px;padding:6px;
+    background:#fff;border:1px solid #e3ecf4;border-radius:12px;box-shadow:0 2px 12px rgba(18,58,92,.05);
+  }
+  body.nav-left .stu-tabs button{padding:9px 18px;border-radius:9px;font-size:13.5px;}
+  body.nav-left .stu-tabs button.on{background:linear-gradient(135deg,#1f5f96,#123a5c);box-shadow:0 4px 12px rgba(18,58,92,.18);}
+  body.nav-left .stu-tabs .tab-tip{font-size:11.5px;color:#8ba1b3;}
+  body.nav-left .stu-toolbar{padding:clamp(16px,1.8vw,22px);gap:12px;}
+  body.nav-left .stu-row{flex-wrap:wrap;gap:9px;align-items:center;}
+  body.nav-left .stu-toolbar .btn{padding:7px 12px;white-space:nowrap;}
+  body.nav-left .stu-lab{font-size:12.5px;color:#47637a;}
+  body.nav-left .stu-sep{width:1px;height:20px;background:#e2ecf5;margin:0 3px;}
+  body.nav-left .mk-panel{width:min(340px,calc(100vw - var(--nl-side) - 72px));}
+  body.nav-left .stu-board{overflow:hidden;}
+  body.nav-left #stuGrid .seat{min-height:clamp(54px,5vw,64px);}
+
+  /* ---------- 教师管理系统：竖版可用宽度更窄，栅格自适应 ---------- */
+  body.nav-left .tw-app{grid-template-columns:clamp(168px,14vw,190px) minmax(0,1fr);gap:16px;}
+  body.nav-left .tw-side{top:20px;max-height:calc(100vh - 40px);border-radius:12px;}
+  body.nav-left .tw-main-grid{gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,258px);}
+  body.nav-left .tw-main-grid>div{min-width:0;}
+  body.nav-left .tw-tblwrap{max-width:100%;overflow:auto;}
+  body.nav-left .tw-panel{padding:clamp(14px,1.6vw,18px);min-width:0;}
+  body.nav-left .tw-cls-chips button{max-width:100%;}
+}
+
+/* 竖版 + 中等宽度：提前降级为单列，避免右栏挤压主表格 */
+@media (min-width:961px) and (max-width:1420px){
+  body.nav-left .tw-main-grid{grid-template-columns:minmax(0,1fr);}
+  body.nav-left .tw-main-grid > div:last-child{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;align-items:start;}
+  body.nav-left .tw-main-grid > div:last-child > .tw-panel{min-width:0;}
+}
+@media (min-width:961px) and (max-width:1180px){
+  body.nav-left .tw-app{grid-template-columns:minmax(0,1fr);}
+  body.nav-left .tw-side{position:static;max-height:none;}
+  body.nav-left .tw-nav{flex-direction:row;flex-wrap:wrap;}
+  body.nav-left .tw-nav button{width:auto;}
+  body.nav-left .tw-navlab,.tw-side-foot{display:none;}
+}
+
+/* 竖版导航：全局班级选择器改为深蓝玻璃质感 */
+body.nav-left .class-picker{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:none;
+  width:100%;margin-bottom:6px;
+}
+body.nav-left .class-picker .cp-ic{color:rgba(226,240,251,.8);}
+body.nav-left .class-picker .cp-sel{
+  flex:1 1 0;min-width:0;max-width:none;height:32px;
+  background-color:rgba(9,37,62,.5);color:#e8f3fb;
+  border:1px solid rgba(255,255,255,.18);font-size:12.5px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%23cbe0f1'/></svg>");
+}
+body.nav-left .class-picker .cp-sel option{background:#0e3251;color:#eaf4fc;}
+body.nav-left .class-picker .cp-sel:hover{border-color:rgba(255,255,255,.4);box-shadow:none;}
+body.nav-left .class-picker .cp-sel:focus{border-color:#7fc0f5;box-shadow:0 0 0 2px rgba(127,192,245,.25);}

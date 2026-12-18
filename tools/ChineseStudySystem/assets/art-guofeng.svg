@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 340" preserveAspectRatio="xMidYMax slice">
+<defs>
+  <linearGradient id="gf-far" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#5c8fb8" stop-opacity=".16"/>
+    <stop offset="1" stop-color="#5c8fb8" stop-opacity=".015"/>
+  </linearGradient>
+  <linearGradient id="gf-mid" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3f719c" stop-opacity=".13"/>
+    <stop offset="1" stop-color="#3f719c" stop-opacity=".01"/>
+  </linearGradient>
+  <linearGradient id="gf-near" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#28557c" stop-opacity=".10"/>
+    <stop offset="1" stop-color="#28557c" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="gf-bamboo" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2b5878" stop-opacity=".26"/>
+    <stop offset="1" stop-color="#2b5878" stop-opacity=".08"/>
+  </linearGradient>
+</defs>
+
+<!-- 远山 · 三层淡墨 -->
+<path fill="url(#gf-far)" d="M0 206 C92 188 152 200 232 166 C302 136 352 178 432 156 C520 130 582 176 672 162 C762 148 822 188 912 170 C1012 150 1072 186 1162 164 C1252 142 1312 184 1402 168 C1482 154 1542 184 1600 172 L1600 340 L0 340 Z"/>
+<path fill="url(#gf-mid)" d="M0 252 C108 232 178 248 268 218 C348 192 412 236 500 216 C590 196 652 238 742 222 C832 206 892 244 982 226 C1074 208 1136 242 1226 222 C1316 202 1376 238 1466 222 C1522 212 1566 228 1600 220 L1600 340 L0 340 Z"/>
+<path fill="url(#gf-near)" d="M0 296 C120 280 210 292 300 272 C388 252 452 286 542 274 C632 262 700 290 790 278 C880 266 948 292 1038 280 C1128 268 1196 292 1286 280 C1376 268 1440 292 1520 282 C1552 278 1580 284 1600 280 L1600 340 L0 340 Z"/>
+
+<!-- 水面横向淡墨 -->
+<g stroke="#3d7099" stroke-linecap="round" fill="none" opacity=".10">
+  <path d="M60 312 H300 M340 318 H620 M680 310 H900 M960 316 H1240 M1300 310 H1540" stroke-width="1.4"/>
+  <path d="M120 326 H420 M480 330 H760 M820 324 H1080 M1140 330 H1420" stroke-width="1"/>
+</g>
+
+<!-- 左侧卷云纹（如意云头） -->
+<g stroke="#4b7ba6" stroke-width="1.5" fill="none" opacity=".22" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M52 120 C68 120 72 104 88 104 C104 104 108 120 124 120 C140 120 144 104 160 104 C176 104 180 118 196 118"/>
+  <path d="M64 132 C84 132 88 118 106 118 C124 118 128 132 148 132 C168 132 172 120 190 120"/>
+  <path d="M52 120 C44 120 42 112 48 106 C54 100 64 104 64 112"/>
+  <path d="M196 118 C204 118 206 110 200 104 C194 98 184 102 184 110"/>
+  <path d="M96 92 C110 84 126 84 140 92" opacity=".7"/>
+</g>
+
+<!-- 右侧墨竹 -->
+<g stroke="url(#gf-bamboo)" fill="none" stroke-linecap="round">
+  <path d="M1408 340 C1412 260 1410 176 1416 96" stroke-width="5"/>
+  <path d="M1452 340 C1456 272 1454 202 1460 138" stroke-width="3.6"/>
+  <path d="M1494 340 C1496 288 1498 232 1500 180" stroke-width="2.6"/>
+</g>
+<g stroke="#2b5878" opacity=".20" stroke-width="1.4" fill="none">
+  <path d="M1405 286 H1418 M1406 232 H1420 M1409 178 H1422 M1412 132 H1421"/>
+  <path d="M1449 296 H1458 M1450 244 H1460 M1454 190 H1463"/>
+  <path d="M1492 300 H1500 M1494 254 H1502"/>
+</g>
+<g fill="#2b5878" opacity=".17">
+  <path d="M1416 122 C1398 108 1376 104 1358 108 C1378 118 1398 126 1416 122 Z"/>
+  <path d="M1416 132 C1436 116 1460 112 1478 118 C1458 130 1436 138 1416 132 Z"/>
+  <path d="M1414 168 C1394 154 1372 152 1354 158 C1374 170 1396 176 1414 168 Z"/>
+  <path d="M1418 186 C1438 172 1462 170 1480 176 C1460 188 1438 194 1418 186 Z"/>
+  <path d="M1412 214 C1392 202 1370 202 1352 208 C1372 220 1394 224 1412 214 Z"/>
+  <path d="M1458 152 C1442 140 1422 138 1406 142 C1424 154 1442 160 1458 152 Z"/>
+  <path d="M1460 200 C1478 186 1498 184 1514 190 C1496 202 1478 208 1460 200 Z"/>
+  <path d="M1500 194 C1486 182 1468 180 1454 184 C1470 196 1486 202 1500 194 Z"/>
+  <path d="M1500 222 C1516 210 1534 208 1548 214 C1532 226 1516 230 1500 222 Z"/>
+</g>
+
+<!-- 右下朱文小印 -->
+<g opacity=".62">
+  <rect x="1534" y="246" width="44" height="44" rx="3" fill="#b6412f"/>
+  <rect x="1538" y="250" width="36" height="36" rx="2" fill="none" stroke="#fff5ec" stroke-width="1.6" opacity=".9"/>
+  <text x="1556" y="266" text-anchor="middle" fill="#fff5ec" font-size="13" font-family="KaiTi,STKaiti,SimSun,serif">书</text>
+  <text x="1556" y="281" text-anchor="middle" fill="#fff5ec" font-size="13" font-family="KaiTi,STKaiti,SimSun,serif">院</text>
+</g>
+</svg>
