@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>有机化学断键位置与反应条件复习大闯关</title>
+<style>
+:root{
+  --bg:#f5f7fb; --card:#ffffff; --text:#1f2937; --muted:#6b7280;
+  --primary:#2563eb; --primary-hover:#1d4ed8; --primary-soft:#e0e7ff;
+  --ok:#15803d; --ok-bg:#dcfce7; --err:#b91c1c; --err-bg:#fee2e2;
+  --warn:#b45309; --warn-bg:#fef3c7; --border:#e5e7eb; --chip:#f3f4f6;
+  --accent:#7c3aed; --accent-soft:#ede9fe; --shadow:0 6px 22px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;line-height:1.6}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+header{position:relative;overflow:hidden;background:linear-gradient(135deg,#1e3a8a,#2563eb 60%,#4f46e5);color:#fff;border-radius:18px;padding:26px 28px;box-shadow:var(--shadow)}
+header::after{content:"";position:absolute;right:-40px;top:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.08)}
+header::before{content:"";position:absolute;right:40px;bottom:-70px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.06)}
+.eyebrow{display:inline-block;font-size:12px;letter-spacing:2px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 12px;margin-bottom:10px}
+header h1{margin:0 0 6px;font-size:26px;letter-spacing:.5px;position:relative;z-index:1}
+header p{margin:0;opacity:.9;font-size:14px;position:relative;z-index:1}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+nav button{border:1px solid var(--border);background:#fff;color:var(--text);padding:9px 14px;border-radius:999px;cursor:pointer;font-size:14px;transition:.15s}
+nav button:hover{border-color:var(--primary);color:var(--primary)}
+nav button.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:var(--shadow);margin-bottom:16px}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 10px}
+.section-title h3{margin:0;font-size:15px;color:var(--muted);font-weight:600}
+.section-title h3::before{content:"";display:inline-block;width:4px;height:15px;background:var(--primary);border-radius:2px;margin-right:8px;vertical-align:-2px}
+.ringmol{display:inline-flex;align-items:center;vertical-align:middle;gap:2px;margin:0 3px;color:var(--text)}
+.benzene{width:76px;height:44px;flex:none}
+.ring-label{font-family:inherit;font-size:.92em;white-space:nowrap;line-height:1}
+.ring-label.left{text-align:right}
+.tag-chip{border:1px solid var(--border);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:13px;transition:.15s}
+.tag-chip:hover{border-color:var(--primary)}
+.tag-chip.on{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+.tag-chip .cnt{opacity:.65;font-size:12px;margin-left:4px}
+.opt{display:flex;align-items:center;gap:10px}
+.opt::before{content:attr(data-index);flex:none;width:22px;height:22px;border-radius:6px;background:var(--chip);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--muted)}
+.opt.selected::before{background:var(--primary);color:#fff}
+.opt.correct::before{background:var(--ok);color:#fff}
+.opt.wrong::before{background:var(--err);color:#fff}
+.eq-label{font-size:12px;color:var(--muted);margin:14px 0 6px;font-weight:600}
+.ref-section{margin:18px 0 8px;border-left:4px solid var(--primary);padding-left:10px;font-weight:700;color:var(--primary)}
+.ref-section small{color:var(--muted);font-weight:400;margin-left:6px}
+.hero h2{margin-top:0}
+.mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}
+.mode-card{border:1px solid var(--border);border-radius:14px;padding:18px;background:#fff;cursor:pointer;transition:.15s}
+.mode-card:hover{border-color:var(--primary);transform:translateY(-2px);box-shadow:0 8px 20px rgba(37,99,235,.12)}
+.mode-card h3{margin:0 0 6px;font-size:17px;color:var(--primary)}
+.mode-card p{margin:0;font-size:13px;color:var(--muted)}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.stat{background:var(--chip);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted)}
+.stat b{display:block;font-size:20px;color:var(--text)}
+.badge{display:inline-block;background:var(--primary-soft);color:var(--primary);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;margin-right:8px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.qhead h2{margin:0;font-size:20px}
+.progress{font-size:13px;color:var(--muted)}
+.bar{height:6px;background:var(--chip);border-radius:99px;overflow:hidden;margin:10px 0 18px}
+.bar>i{display:block;height:100%;background:var(--primary);width:0;transition:.2s}
+.equation{background:#f8fafc;border:1px dashed var(--border);border-radius:12px;padding:14px 16px;font-family:"SFMono-Regular",Consolas,"Courier New",monospace;font-size:16px;overflow-x:auto;white-space:nowrap}
+.equation sub{font-size:.72em}
+.rxn{color:var(--primary);font-weight:700;padding:0 4px}
+.prompt{margin:18px 0 10px;font-weight:600}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.opt{border:1px solid var(--border);background:#fff;border-radius:10px;padding:11px 14px;text-align:left;cursor:pointer;font-size:14px;transition:.12s}
+.opt:hover{border-color:var(--primary);background:#f8faff}
+.opt.selected{border-color:var(--primary);background:var(--primary-soft);color:var(--primary);font-weight:600}
+.opt.correct{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.opt.wrong{border-color:var(--err);background:var(--err-bg);color:var(--err)}
+.actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+button.primary{background:var(--primary);color:#fff;border:none;border-radius:10px;padding:10px 22px;cursor:pointer;font-size:15px;font-weight:600}
+button.primary:hover{background:var(--primary-hover)}
+button.ghost{background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 18px;cursor:pointer;font-size:14px}
+button.ghost:hover{border-color:var(--primary);color:var(--primary)}
+.feedback{margin-top:18px;border-radius:12px;padding:14px 16px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-bg);border:1px solid #bbf7d0;color:#14532d}
+.feedback.err{background:var(--err-bg);border:1px solid #fecaca;color:#7f1d1d}
+.feedback h4{margin:0 0 8px;font-size:16px}
+.feedback p{margin:6px 0;font-size:14px}
+.tip{margin-top:8px;background:rgba(255,255,255,.6);border-radius:8px;padding:8px 10px;font-size:13px}
+.answer-line{font-size:14px;margin:6px 0}
+.summary{text-align:center;padding:30px 10px}
+.summary h2{margin-top:0}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.filters input,.filters select{border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:14px;background:#fff}
+.filters input{flex:1;min-width:200px}
+.ref-card{border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;background:#fff}
+.ref-card h3{margin:0 0 6px;font-size:16px}
+.ref-meta{font-size:13px;color:var(--muted);margin:4px 0}
+.ref-eq{font-family:"SFMono-Regular",Consolas,monospace;font-size:14px;background:#f8fafc;border-radius:8px;padding:8px 10px;overflow-x:auto;white-space:nowrap}
+.ref-tip{font-size:13px;color:var(--warn);margin-top:6px}
+.wrong-item{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
+.wrong-item span{font-size:14px}
+.mini{font-size:12px;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:30px 10px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
+@media(max-width:600px){header h1{font-size:21px}.qhead h2{font-size:17px}.equation{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">高三化学 · 有机反应专题突破</div>
+    <h1>有机化学断键位置与反应条件复习大闯关</h1>
+    <p>点击练习 · 即时反馈 · 错题本 · 速查卡片｜数据存在本机浏览器</p>
+  </header>
+
+  <nav id="nav">
+    <button data-view="home" class="active">首页</button>
+    <button data-view="bond">断键专练</button>
+    <button data-view="condition">条件专练</button>
+    <button data-view="focus">专题精练</button>
+    <button data-view="mixed">综合测验</button>
+    <button data-view="reference">速查表</button>
+    <button data-view="wrong">错题本</button>
+  </nav>
+
+  <div id="app"></div>
+  <footer>本工具为离线单文件网页，可复制到 U 盘或发给学生直接用浏览器打开；练习记录保存在各自浏览器中。</footer>
+</div>
+
+<script>
+"use strict";
+
+/* ---------- 题库 ---------- */
+const Q = [
+  {
+    id:'q01', type:'取代反应', title:'甲烷与氯气光照取代',
+    left:'CH4 + Cl2', right:'CH3Cl + HCl', condition:'光照',
+    bondOptions:[
+      {id:'b1',label:'甲烷中的 C—H 键',correct:true},
+      {id:'b2',label:'Cl—Cl 键',correct:true},
+      {id:'b3',label:'产物中的 C—Cl 键',correct:false},
+      {id:'b4',label:'产物中的 H—Cl 键',correct:false}
+    ],
+    bondExplain:'烷烃卤代是自由基取代：光照使 Cl—Cl 均裂，氯原子取代甲烷里的一个 H，因此甲烷的 C—H 与 Cl—Cl 断裂。',
+    condDistractors:['浓硫酸，加热','FeBr3 催化','溴水','NaOH 醇溶液，加热'],
+    condExplain:'烷烃与卤素单质发生取代，必须由光照（或高温）引发自由基链反应。',
+    tip:'烷烃卤代——只认“光照”。'
+  },
+  {
+    id:'q02', type:'加成反应', title:'乙烯与溴加成（溴水褪色）',
+    left:'CH2=CH2 + Br2', right:'CH2Br—CH2Br', condition:'溴水（或 Br2/CCl4，常温）',
+    bondOptions:[
+      {id:'b1',label:'C=C 中的 π 键',correct:true},
+      {id:'b2',label:'Br—Br 键',correct:true},
+      {id:'b3',label:'C—H 键',correct:false},
+      {id:'b4',label:'C—C σ 键',correct:false}
+    ],
+    bondExplain:'烯烃加成时 C=C 中的 π 键断裂（σ 键保留），Br—Br 断裂，两个 Br 分别加到两个碳上。',
+    condDistractors:['光照','Ni，加热','浓硫酸，170℃','酸性 KMnO4'],
+    condExplain:'烯烃与溴发生亲电加成，溴水或溴的四氯化碳溶液即可，常温进行，不需要光照。',
+    tip:'烯炔加成断 π 键；使溴水褪色是加成，不是取代。'
+  },
+  {
+    id:'q03', type:'加成反应', title:'乙烯催化加氢',
+    left:'CH2=CH2 + H2', right:'CH3CH3', condition:'Ni（或 Pt/Pd）作催化剂，加热',
+    bondOptions:[
+      {id:'b1',label:'C=C 中的 π 键',correct:true},
+      {id:'b2',label:'H—H 键',correct:true},
+      {id:'b3',label:'C—H 键',correct:false},
+      {id:'b4',label:'C—C σ 键',correct:false}
+    ],
+    bondExplain:'加氢时 π 键和 H—H 键断裂，两个 H 分别加到双键两端，σ 键保留。',
+    condDistractors:['光照','溴水','浓硫酸，加热','银氨溶液，水浴'],
+    condExplain:'不饱和烃催化加氢都要金属催化剂 Ni / Pt / Pd 并加热。',
+    tip:'加氢还原：Ni/Pt/Pd + 加热。'
+  },
+  {
+    id:'q04', type:'加成反应', title:'乙烯水化制乙醇',
+    left:'CH2=CH2 + H2O', right:'CH3CH2OH', condition:'催化剂（如 H3PO4），加热加压',
+    bondOptions:[
+      {id:'b1',label:'C=C 中的 π 键',correct:true},
+      {id:'b2',label:'水中 O—H 键',correct:true},
+      {id:'b3',label:'C—O 键（产物）',correct:false},
+      {id:'b4',label:'H—H 键',correct:false}
+    ],
+    bondExplain:'π 键打开，水分子 O—H 断裂，—H 和 —OH 分别加到双键两个碳上（乙烯对称，产物唯一）。',
+    condDistractors:['浓硫酸，170℃','NaOH 水溶液，加热','溴水','光照'],
+    condExplain:'工业上乙烯直接水化需要催化剂、加热加压；实验室不用此法制乙醇。',
+    tip:'乙烯水化：催化剂 + 加热加压，加成得乙醇。'
+  },
+  {
+    id:'q05', type:'加成反应', title:'乙炔完全加氢',
+    left:'HC≡CH + 2H2', right:'CH3CH3', condition:'Ni，加热',
+    bondOptions:[
+      {id:'b1',label:'C≡C 中的两个 π 键',correct:true},
+      {id:'b2',label:'H—H 键',correct:true},
+      {id:'b3',label:'C—H 键',correct:false},
+      {id:'b4',label:'C—C σ 键',correct:false}
+    ],
+    bondExplain:'碳碳三键含 1 个 σ 键和 2 个 π 键，完全加成时两个 π 键都断裂，共消耗 2 分子 H2。',
+    condDistractors:['光照','溴水','浓硫酸，140℃','银氨溶液，水浴'],
+    condExplain:'炔烃催化加氢同样需要 Ni 等金属催化剂并加热。',
+    tip:'三键有 2 个 π 键，完全加成要 2 分子 H2。'
+  },
+  {
+    id:'q06', type:'取代反应', title:'苯与液溴制溴苯',
+    left:'C6H6 + Br2', right:'C6H5Br + HBr', condition:'FeBr3（或铁粉）作催化剂',
+    bondOptions:[
+      {id:'b1',label:'苯环上的 C—H 键',correct:true},
+      {id:'b2',label:'Br—Br 键',correct:true},
+      {id:'b3',label:'苯环大 π 键',correct:false},
+      {id:'b4',label:'产物中的 C—Br 键',correct:false}
+    ],
+    bondExplain:'苯环发生亲电取代：FeBr3 使 Br2 极化，苯环上一个 C—H 断裂，H 被 Br 取代，苯环的大 π 键不变。',
+    condDistractors:['光照','溴水','浓硫酸，50~60℃水浴','Ni，加热'],
+    condExplain:'苯的卤代要用 Lewis 酸催化剂 FeBr3（铁粉与溴反应生成 FeBr3），不能用溴水。',
+    tip:'苯卤代要 FeBr3；烷烃卤代要光照。'
+  },
+  {
+    id:'q07', type:'取代反应', title:'苯的硝化反应',
+    left:'C6H6 + HNO3', right:'C6H5NO2 + H2O', condition:'浓硫酸，50~60℃ 水浴加热',
+    bondOptions:[
+      {id:'b1',label:'苯环上的 C—H 键',correct:true},
+      {id:'b2',label:'硝酸中的 N—O 键',correct:true},
+      {id:'b3',label:'硝酸中的 O—H 键',correct:false},
+      {id:'b4',label:'苯环大 π 键',correct:false}
+    ],
+    bondExplain:'浓硫酸与硝酸作用生成 NO2+，苯环上的 C—H 断裂，H 被 —NO2 取代；硝酸中 N—O 键断裂，脱去 —OH 形成硝酰正离子。',
+    condDistractors:['光照','FeBr3 催化','浓硫酸，170℃','银氨溶液，水浴'],
+    condExplain:'硝化需浓硫酸催化并吸水，温度控制在 50~60℃，用水浴加热使受热均匀。',
+    tip:'硝化温度 50~60℃ 水浴；浓硫酸催化兼吸水。'
+  },
+  {
+    id:'q08', type:'取代反应（水解）', title:'溴乙烷水解',
+    left:'CH3CH2Br + NaOH', right:'CH3CH2OH + NaBr', condition:'水，加热',
+    bondOptions:[
+      {id:'b1',label:'C—Br 键',correct:true},
+      {id:'b2',label:'水中 O—H 键',correct:true},
+      {id:'b3',label:'C—C 键',correct:false},
+      {id:'b4',label:'C—H 键',correct:false}
+    ],
+    bondExplain:'卤代烃水解是取代反应：C—Br 断裂，—Br 被 —OH 取代。若写成 R—X + H2O → R—OH + HX，则水中 O—H 断裂；生成的 HX 随即被 NaOH 中和为 NaBr。',
+    condDistractors:['NaOH 醇溶液，加热','浓硫酸，170℃','光照','银氨溶液，水浴'],
+    condExplain:'NaOH 是反应物，水作溶剂并加热；这一条件也常表述为“NaOH 水溶液、加热”，NaOH 中和生成的 HBr 使反应完全。',
+    tip:'水溶液 → 取代（醇）；醇溶液 → 消去（烯）。'
+  },
+  {
+    id:'q09', type:'消去反应', title:'溴乙烷消去制乙烯',
+    left:'CH3CH2Br + NaOH', right:'CH2=CH2 + NaBr + H2O', condition:'NaOH 醇溶液，加热',
+    bondOptions:[
+      {id:'b1',label:'C—Br 键（α-C 上）',correct:true},
+      {id:'b2',label:'β-C 上的 C—H 键',correct:true},
+      {id:'b3',label:'C—C 键',correct:false},
+      {id:'b4',label:'O—H 键（水中）',correct:false}
+    ],
+    bondExplain:'消去反应从 α-C 脱去 Br（C—Br 断），从相邻 β-C 脱去 H（β-C—H 断），两碳之间形成 C=C。',
+    condDistractors:['NaOH 水溶液，加热','浓硫酸，140℃','光照','FeBr3 催化'],
+    condExplain:'卤代烃消去必须用 NaOH 的醇溶液并加热；水溶液则走向水解取代。',
+    tip:'卤代烃：水溶液取代，醇溶液消去。'
+  },
+  {
+    id:'q10', type:'氧化反应', title:'乙醇催化氧化成乙醛',
+    left:'2CH3CH2OH + O2', right:'2CH3CHO + 2H2O', condition:'Cu 或 Ag 作催化剂，加热',
+    bondOptions:[
+      {id:'b1',label:'羟基中的 O—H 键',correct:true},
+      {id:'b2',label:'α-C 上的 C—H 键',correct:true},
+      {id:'b3',label:'醇中 C—O 键',correct:false},
+      {id:'b4',label:'C—C 键',correct:false}
+    ],
+    bondExplain:'催化氧化本质是脱氢：羟基上的 H 和 α-C 上的 H 被脱去，C—O 单键变成 C=O 双键，C—O 键并未断裂。',
+    condDistractors:['浓硫酸，170℃','银氨溶液，水浴','NaOH 醇溶液，加热','光照'],
+    condExplain:'醇的催化氧化需要 Cu 或 Ag 作催化剂并加热，氧气作氧化剂。',
+    tip:'醇氧化断 O—H 和 α-C—H；Cu/Ag 加热。'
+  },
+  {
+    id:'q11', type:'消去反应', title:'乙醇分子内脱水制乙烯',
+    left:'CH3CH2OH', right:'CH2=CH2 + H2O', condition:'浓硫酸，170℃',
+    bondOptions:[
+      {id:'b1',label:'C—O 键（羟基与 α-C 之间）',correct:true},
+      {id:'b2',label:'β-C 上的 C—H 键',correct:true},
+      {id:'b3',label:'羟基中的 O—H 键',correct:false},
+      {id:'b4',label:'C—C 键',correct:false}
+    ],
+    bondExplain:'分子内脱水：α-C 脱去 —OH（C—O 断裂），β-C 脱去 H（β-C—H 断裂），羟基中的 O—H 保留并随水离去。',
+    condDistractors:['浓硫酸，140℃','NaOH 醇溶液，加热','Ni，加热','光照'],
+    condExplain:'浓硫酸作催化剂和脱水剂，170℃ 时主要发生分子内脱水生成乙烯。',
+    tip:'乙醇 170℃ 分子内消去成烯；140℃ 分子间成醚。'
+  },
+  {
+    id:'q12', type:'取代反应', title:'乙醇分子间脱水成乙醚',
+    left:'CH3CH2OH + HOCH2CH3', right:'CH3CH2OCH2CH3 + H2O', condition:'浓硫酸，140℃',
+    bondOptions:[
+      {id:'b1',label:'一分子醇的 C—O 键（脱 —OH）',correct:true},
+      {id:'b2',label:'另一分子醇的 O—H 键（脱 H）',correct:true},
+      {id:'b3',label:'β-C 上的 C—H 键',correct:false},
+      {id:'b4',label:'C—C 键',correct:false}
+    ],
+    bondExplain:'一分子醇脱去整个 —OH（C—O 断），另一分子脱去羟基上的 H（O—H 断），两分子结合生成醚和水。',
+    condDistractors:['浓硫酸，170℃','NaOH 水溶液，加热','Ni，加热','溴水'],
+    condExplain:'同样是浓硫酸，140℃ 以分子间脱水成醚为主，170℃ 以分子内脱水成烯为主。',
+    tip:'140℃ 成醚，170℃ 成烯，都是浓硫酸。'
+  },
+  {
+    id:'q13', type:'酯化反应', title:'乙酸与乙醇酯化',
+    left:'CH3COOH + C2H5OH', right:'CH3COOC2H5 + H2O', condition:'浓硫酸，加热（可逆）',
+    bondOptions:[
+      {id:'b1',label:'羧酸中 C—O（羰基C—羟基O）键',correct:true},
+      {id:'b2',label:'醇中 O—H 键',correct:true},
+      {id:'b3',label:'羧酸中 C=O 键',correct:false},
+      {id:'b4',label:'醇中 C—O 键',correct:false}
+    ],
+    bondExplain:'酯化规律：酸脱羟基（羧酸 C—O 断），醇脱氢（醇 O—H 断），生成的水由酸的 —OH 和醇的 H 组成。',
+    condDistractors:['NaOH 水溶液，加热','稀硫酸，加热','浓硫酸，140℃','光照'],
+    condExplain:'酯化需要浓硫酸作催化剂和吸水剂，并加热；反应可逆，吸水有利于提高酯的产率。',
+    tip:'酯化：酸脱羟基醇脱氢，浓硫酸加热。'
+  },
+  {
+    id:'q14', type:'水解反应', title:'乙酸乙酯酸性水解',
+    left:'CH3COOC2H5 + H2O', right:'CH3COOH + C2H5OH', condition:'稀硫酸，加热',
+    bondOptions:[
+      {id:'b1',label:'酯中 C—O（酰氧键）',correct:true},
+      {id:'b2',label:'水中 O—H 键',correct:true},
+      {id:'b3',label:'酯中 C=O 键',correct:false},
+      {id:'b4',label:'产物醇中 O—H 键',correct:false}
+    ],
+    bondExplain:'酸性水解是酯化的逆过程：酯的酰氧键断裂，水分子 O—H 断裂提供 —H 和 —OH。',
+    condDistractors:['NaOH 水溶液，加热','浓硫酸，加热','光照','银氨溶液，水浴'],
+    condExplain:'稀硫酸催化、加热；酸性水解可逆，不能进行到底。',
+    tip:'酸性水解可逆；碱性水解不可逆（生成羧酸盐）。'
+  },
+  {
+    id:'q15', type:'水解反应', title:'乙酸乙酯碱性水解',
+    left:'CH3COOC2H5 + NaOH', right:'CH3COONa + C2H5OH', condition:'NaOH 水溶液，加热',
+    bondOptions:[
+      {id:'b1',label:'酯中 C—O（酰氧键）',correct:true},
+      {id:'b2',label:'乙醇中的 O—H 键',correct:false},
+      {id:'b3',label:'水中 O—H 键',correct:false},
+      {id:'b4',label:'C=O 中的 π 键',correct:false}
+    ],
+    bondExplain:'碱性条件下 OH⁻ 进攻酯羰基，酯的酰氧键（C—O）断裂，生成羧酸盐和醇，反应不可逆。',
+    condDistractors:['稀硫酸，加热','浓硫酸，加热','光照','银氨溶液，水浴'],
+    condExplain:'NaOH 水溶液并加热；生成的乙酸被 NaOH 中和成盐，使平衡不断右移。',
+    tip:'碱性水解（皂化）用 NaOH，产物是羧酸钠。'
+  },
+  {
+    id:'q16', type:'氧化反应', title:'乙醛的银镜反应',
+    left:'CH3CHO + 2[Ag(NH3)2]OH', right:'CH3COONH4 + 2Ag↓ + 3NH3 + H2O', condition:'银氨溶液，水浴加热',
+    bondOptions:[
+      {id:'b1',label:'醛基中的 C—H 键',correct:true},
+      {id:'b2',label:'醛基 C=O 中的 π 键',correct:false},
+      {id:'b3',label:'甲基上的 C—H 键',correct:false},
+      {id:'b4',label:'O—H 键',correct:false}
+    ],
+    bondExplain:'醛基被氧化成羧基，实质是醛基上的 C—H 断裂并插入 O；C=O 双键保留。',
+    condDistractors:['新制 Cu(OH)2，煮沸','NaOH 醇溶液，加热','浓硫酸，加热','光照'],
+    condExplain:'银镜反应必须用银氨溶液并水浴加热，不能直接煮沸，否则银氨络合物分解。',
+    tip:'银镜反应：水浴加热；生成 Ag↓。'
+  },
+  {
+    id:'q17', type:'氧化反应', title:'乙醛与新制氢氧化铜',
+    left:'CH3CHO + 2Cu(OH)2 + NaOH', right:'CH3COONa + Cu2O↓ + 3H2O', condition:'新制 Cu(OH)2 悬浊液（碱性），加热煮沸',
+    bondOptions:[
+      {id:'b1',label:'醛基中的 C—H 键',correct:true},
+      {id:'b2',label:'Cu—O 键',correct:false},
+      {id:'b3',label:'甲基上的 C—H 键',correct:false},
+      {id:'b4',label:'C—O 键',correct:false}
+    ],
+    bondExplain:'醛基 C—H 断裂被氧化为羧基，Cu(II) 被还原为砖红色 Cu2O。',
+    condDistractors:['银氨溶液，水浴','NaOH 醇溶液，加热','浓硫酸，加热','光照'],
+    condExplain:'必须新制 Cu(OH)2 并保持碱性，加热煮沸，出现砖红色沉淀。',
+    tip:'检验醛基：银氨水浴 / 新制 Cu(OH)2 煮沸，都断醛基 C—H。'
+  },
+  {
+    id:'q18', type:'还原反应', title:'乙醛加氢还原成乙醇',
+    left:'CH3CHO + H2', right:'CH3CH2OH', condition:'Ni，加热',
+    bondOptions:[
+      {id:'b1',label:'C=O 中的 π 键',correct:true},
+      {id:'b2',label:'H—H 键',correct:true},
+      {id:'b3',label:'醛基中的 C—H 键',correct:false},
+      {id:'b4',label:'C—C 键',correct:false}
+    ],
+    bondExplain:'醛还原成醇：C=O 的 π 键断裂，H—H 断裂，两个 H 分别加到 C 和 O 上。',
+    condDistractors:['银氨溶液，水浴','新制 Cu(OH)2，煮沸','光照','浓硫酸，170℃'],
+    condExplain:'醛、酮催化加氢用 Ni 作催化剂并加热。',
+    tip:'醛/酮加氢得醇，断 C=O 的 π 键。'
+  },
+  {
+    id:'q19', type:'酸碱中和反应（复分解）', title:'苯酚与 NaOH 反应',
+    left:'C6H5OH + NaOH', right:'C6H5ONa + H2O', condition:'常温',
+    bondOptions:[
+      {id:'b1',label:'酚羟基中的 O—H 键',correct:true},
+      {id:'b2',label:'苯环上的 C—H 键',correct:false},
+      {id:'b3',label:'C—O 键（苯环—OH）',correct:false},
+      {id:'b4',label:'Na—O 键（产物）',correct:false}
+    ],
+    bondExplain:'苯酚显弱酸性，酚羟基 O—H 断裂，H+ 被 Na+ 取代生成苯酚钠。',
+    condDistractors:['浓硫酸，加热','浓溴水','FeCl3 溶液','光照'],
+    condExplain:'苯酚与 NaOH 常温即可反应，体现酚羟基的弱酸性。',
+    tip:'苯酚 O—H 比醇活泼，能与 NaOH 反应；乙醇不能。'
+  },
+  {
+    id:'q20', type:'取代反应', title:'苯酚与浓溴水',
+    left:'C6H5OH + 3Br2', right:'C6H2Br3OH↓ + 3HBr', condition:'浓溴水，常温',
+    bondOptions:[
+      {id:'b1',label:'苯环邻、对位上的 C—H 键',correct:true},
+      {id:'b2',label:'Br—Br 键',correct:true},
+      {id:'b3',label:'酚羟基中的 O—H 键',correct:false},
+      {id:'b4',label:'苯环大 π 键',correct:false}
+    ],
+    bondExplain:'酚羟基活化苯环，邻对位 C—H 被 Br 取代，Br—Br 断裂，生成 2,4,6-三溴苯酚白色沉淀。',
+    condDistractors:['FeBr3 催化','光照','浓硫酸，加热','Ni，加热'],
+    condExplain:'苯酚与浓溴水常温立即生成白色沉淀，不需要 FeBr3 催化剂。',
+    tip:'苯酚 + 浓溴水 → 白色沉淀，无需催化剂。'
+  },
+  {
+    id:'q21', type:'显色反应', title:'苯酚与 FeCl3 显色',
+    left:'6C6H5OH + FeCl3', right:'H3[Fe(C6H5O)6]（紫色）+ 3HCl', condition:'FeCl3 溶液',
+    bondOptions:[
+      {id:'b1',label:'酚羟基氧提供孤对电子与 Fe³⁺ 配位',correct:true},
+      {id:'b2',label:'苯环上的 C—H 键',correct:false},
+      {id:'b3',label:'C—O 键断裂',correct:false},
+      {id:'b4',label:'Cl—Fe 键断裂',correct:false}
+    ],
+    bondExplain:'6 分子苯酚与 FeCl₃ 形成紫色络合物：酚羟基氧的孤对电子与 Fe³⁺ 配位，同时酚羟基 O—H 断裂并生成 HCl。',
+    condDistractors:['浓溴水','NaOH 溶液','浓硫酸，加热','光照'],
+    condExplain:'向苯酚溶液中滴加 FeCl3 溶液显紫色，用于检验酚羟基。',
+    tip:'FeCl3 显紫色 → 检验酚羟基。'
+  },
+  {
+    id:'q22', type:'氧化反应', title:'甲苯被酸性 KMnO4 氧化',
+    left:'5C6H5CH3 + 6KMnO4 + 9H2SO4', right:'5C6H5COOH + 6MnSO4 + 3K2SO4 + 14H2O', condition:'酸性 KMnO4 溶液',
+    bondOptions:[
+      {id:'b1',label:'侧链甲基上的 C—H 键',correct:true},
+      {id:'b2',label:'苯环上的 C—H 键',correct:false},
+      {id:'b3',label:'苯环大 π 键',correct:false},
+      {id:'b4',label:'苯环—侧链 C—C 键',correct:false}
+    ],
+    bondExplain:'苯的同系物中，与苯环直接相连的碳上有 H 时，该苄位 C—H 被氧化，侧链最终变成 —COOH。',
+    condDistractors:['溴水','FeBr3 催化','NaOH 醇溶液，加热','银氨溶液，水浴'],
+    condExplain:'苯环本身不能被酸性 KMnO4 氧化，但甲苯的侧链可以被氧化成羧基，使 KMnO4 褪色。',
+    tip:'甲苯使酸性 KMnO4 褪色（侧链氧化），苯不能。'
+  },
+  {
+    id:'q23', type:'加聚反应', title:'乙烯加聚生成聚乙烯',
+    left:'nCH2=CH2', right:'—[CH2—CH2]n—', condition:'催化剂（引发剂）',
+    bondOptions:[
+      {id:'b1',label:'C=C 中的 π 键',correct:true},
+      {id:'b2',label:'C—H 键',correct:false},
+      {id:'b3',label:'C—C σ 键',correct:false},
+      {id:'b4',label:'H—H 键',correct:false}
+    ],
+    bondExplain:'加聚时单体双键中的 π 键打开，分子间以新的 C—C σ 键相连成高分子，没有小分子生成。',
+    condDistractors:['光照','浓硫酸，加热','NaOH 水溶液','银氨溶液，水浴'],
+    condExplain:'加聚反应需要催化剂或引发剂引发。',
+    tip:'加聚只断 π 键，无小分子生成。'
+  },
+  {
+    id:'q24', type:'加聚反应', title:'氯乙烯加聚生成聚氯乙烯',
+    left:'nCH2=CHCl', right:'—[CH2—CHCl]n—', condition:'催化剂（引发剂）',
+    bondOptions:[
+      {id:'b1',label:'C=C 中的 π 键',correct:true},
+      {id:'b2',label:'C—Cl 键',correct:false},
+      {id:'b3',label:'C—H 键',correct:false},
+      {id:'b4',label:'C—C σ 键',correct:false}
+    ],
+    bondExplain:'氯乙烯加聚仅打开 C=C 的 π 键，C—Cl 保留在链节上，成为聚氯乙烯（PVC）。',
+    condDistractors:['NaOH 醇溶液，加热','浓硫酸，170℃','银氨溶液，水浴','Br2/CCl4'],
+    condExplain:'烯类单体加聚需催化剂/引发剂。',
+    tip:'PVC 单体是 CH2=CHCl，断 π 键。'
+  },
+  {
+    id:'q25', type:'缩聚反应', title:'对苯二甲酸与乙二醇缩聚',
+    left:'nHOOC—C6H4—COOH + nHOCH2CH2OH', right:'聚酯 + (2n-1)H2O', condition:'催化剂，加热',
+    bondOptions:[
+      {id:'b1',label:'羧酸中 C—O（羟基）键',correct:true},
+      {id:'b2',label:'醇中 O—H 键',correct:true},
+      {id:'b3',label:'苯环上的 C—H 键',correct:false},
+      {id:'b4',label:'C=O 键',correct:false}
+    ],
+    bondExplain:'缩聚兼具酯化特点：羧酸脱羟基（C—O 断）、醇脱氢（O—H 断），每形成一个酯键脱去一分子水。',
+    condDistractors:['浓硫酸，170℃','NaOH 醇溶液，加热','银氨溶液，水浴','光照'],
+    condExplain:'缩聚反应需要催化剂并加热，同时不断移走小分子水以促进聚合。',
+    tip:'缩聚有小分子（水）生成；加聚没有。'
+  },
+  {
+    id:'q26', type:'水解反应', title:'淀粉水解成葡萄糖',
+    left:'(C6H10O5)n + nH2O', right:'nC6H12O6', condition:'稀硫酸，加热（或酶）',
+    bondOptions:[
+      {id:'b1',label:'糖苷键 C—O—C',correct:true},
+      {id:'b2',label:'水中 O—H 键',correct:true},
+      {id:'b3',label:'C—C 键',correct:false},
+      {id:'b4',label:'C=O 键',correct:false}
+    ],
+    bondExplain:'多糖水解断裂连接葡萄糖单元的糖苷键（C—O—C），水分子加入使每个单元变成葡萄糖。',
+    condDistractors:['浓硫酸，170℃','NaOH 醇溶液，加热','银氨溶液，水浴','FeBr3 催化'],
+    condExplain:'淀粉在稀硫酸催化并加热（或酶催化）下水解，最终产物是葡萄糖。',
+    tip:'检验淀粉水解产物要先加 NaOH 中和酸，再做银镜反应。'
+  },
+  {
+    id:'q27', type:'水解反应', title:'蔗糖水解',
+    left:'C12H22O11 + H2O', right:'C6H12O6（葡萄糖）+ C6H12O6（果糖）', condition:'稀硫酸，加热',
+    bondOptions:[
+      {id:'b1',label:'连接两单糖的糖苷键 C—O—C',correct:true},
+      {id:'b2',label:'水中 O—H 键',correct:true},
+      {id:'b3',label:'羟基中的 O—H 键',correct:false},
+      {id:'b4',label:'C—C 键',correct:false}
+    ],
+    bondExplain:'蔗糖水解断裂连接葡萄糖和果糖的糖苷键，水分子加入，生成一分子葡萄糖和一分子果糖。',
+    condDistractors:['浓硫酸，170℃','NaOH 醇溶液，加热','银氨溶液，水浴','光照'],
+    condExplain:'二糖水解用稀硫酸催化并加热。',
+    tip:'蔗糖水解产物是葡萄糖 + 果糖，都具有还原性。'
+  },
+  {
+    id:'q28', type:'水解反应', title:'油脂碱性水解（皂化）',
+    left:'C57H110O6（油脂）+ 3NaOH', right:'C3H8O3（甘油）+ 3C17H35COONa', condition:'NaOH 水溶液，加热',
+    bondOptions:[
+      {id:'b1',label:'酯基中的 C—O（酰氧键）',correct:true},
+      {id:'b2',label:'C=O 键',correct:false},
+      {id:'b3',label:'甘油中 O—H 键',correct:false},
+      {id:'b4',label:'C—H 键',correct:false}
+    ],
+    bondExplain:'油脂是高级脂肪酸甘油酯，碱性水解时酯基的酰氧键断裂，生成甘油和高级脂肪酸钠（肥皂）。',
+    condDistractors:['稀硫酸，加热','浓硫酸，170℃','溴水','银氨溶液，水浴'],
+    condExplain:'油脂在 NaOH 水溶液中加热水解，生成羧酸钠，反应不可逆。',
+    tip:'皂化 = 油脂碱性水解，产物是肥皂。'
+  },
+  {
+    id:'q29', type:'水解反应', title:'油脂酸性水解',
+    left:'C57H110O6（油脂）+ 3H2O', right:'C3H8O3（甘油）+ 3C17H35COOH', condition:'稀硫酸，加热',
+    bondOptions:[
+      {id:'b1',label:'酯基中的 C—O（酰氧键）',correct:true},
+      {id:'b2',label:'水中 O—H 键',correct:true},
+      {id:'b3',label:'C=O 键',correct:false},
+      {id:'b4',label:'C—C 键',correct:false}
+    ],
+    bondExplain:'酸性条件下油脂水解断裂酯基中的酰氧键，水提供 —OH 和 —H，生成甘油和高级脂肪酸。',
+    condDistractors:['NaOH 水溶液，加热','浓硫酸，170℃','溴水','银氨溶液，水浴'],
+    condExplain:'稀硫酸催化、加热，酸性水解可逆。',
+    tip:'酸性水解可逆；碱性水解不可逆。'
+  },
+  {
+    id:'q30', type:'加成反应', title:'油脂氢化（硬化）',
+    left:'C57H104O6（油酸甘油酯）+ 3H2', right:'C57H110O6（硬脂酸甘油酯）', condition:'Ni，加热加压',
+    bondOptions:[
+      {id:'b1',label:'C=C 中的 π 键',correct:true},
+      {id:'b2',label:'H—H 键',correct:true},
+      {id:'b3',label:'酯基中的 C—O 键',correct:false},
+      {id:'b4',label:'C=O 键',correct:false}
+    ],
+    bondExplain:'油脂氢化是不饱和脂肪酸链上的 C=C 与 H2 加成，π 键和 H—H 断裂，酯基不变。',
+    condDistractors:['光照','NaOH 醇溶液，加热','稀硫酸，加热','银氨溶液，水浴'],
+    condExplain:'液态油加氢变成固态脂肪需要 Ni 催化剂、加热加压。',
+    tip:'油酸甘油酯加氢变硬脂酸甘油酯，液态油变固态脂肪。'
+  },
+  {
+    id:'q31', type:'还原反应', title:'硝基苯还原成苯胺',
+    left:'C6H5NO2 + 3Fe + 6HCl', right:'C6H5NH2 + 3FeCl2 + 2H2O', condition:'Fe/HCl，加热',
+    bondOptions:[
+      {id:'b1',label:'硝基中的 N—O 键',correct:true},
+      {id:'b2',label:'苯环上的 C—H 键',correct:false},
+      {id:'b3',label:'苯环大 π 键',correct:false},
+      {id:'b4',label:'Fe—Cl 键',correct:false}
+    ],
+    bondExplain:'硝基被还原为氨基，N—O 键断裂，N 结合 H 形成 —NH2，铁被氧化为 Fe2+。',
+    condDistractors:['Ni，加热','银氨溶液，水浴','浓硫酸，加热','NaOH 醇溶液，加热'],
+    condExplain:'硝基苯用 Fe/HCl 还原为苯胺，需加热。',
+    tip:'硝基苯 → 苯胺：Fe/HCl 还原。'
+  },
+  {
+    id:'q32', type:'水解反应', title:'蛋白质水解成氨基酸',
+    left:'蛋白质（多肽）+ (n-1)H2O', right:'n氨基酸', condition:'酶 / 酸 / 碱，加热',
+    bondOptions:[
+      {id:'b1',label:'肽键中的 C—N 键',correct:true},
+      {id:'b2',label:'水中 O—H 键',correct:true},
+      {id:'b3',label:'C=O 键',correct:false},
+      {id:'b4',label:'C—H 键',correct:false}
+    ],
+    bondExplain:'蛋白质水解断裂肽键（—CO—NH—）中的 C—N 键，水分子加入，逐步生成氨基酸。',
+    condDistractors:['浓硫酸，170℃','银氨溶液，水浴','FeBr3 催化','溴水'],
+    condExplain:'蛋白质在酶、酸或碱催化并加热的条件下水解为氨基酸。',
+    tip:'肽键 —CO—NH— 中的 C—N 断裂。'
+  },
+  {
+    id:'q33', type:'缩合反应', title:'氨基酸成肽（缩合）',
+    left:'2NH2—CHR—COOH', right:'NH2—CHR—CO—NH—CHR—COOH + H2O', condition:'一定条件（酶 / 加热）',
+    bondOptions:[
+      {id:'b1',label:'羧基中的 C—O（羟基）键',correct:true},
+      {id:'b2',label:'氨基中的 N—H 键',correct:true},
+      {id:'b3',label:'肽键中的 C—N 键',correct:false},
+      {id:'b4',label:'C=O 键',correct:false}
+    ],
+    bondExplain:'一个氨基酸的羧基脱去 —OH（C—O 断），另一个氨基酸的氨基脱去 H（N—H 断），形成肽键。',
+    condDistractors:['浓硫酸，170℃','银氨溶液，水浴','NaOH 醇溶液，加热','光照'],
+    condExplain:'氨基酸缩合需要一定条件（酶或加热），脱去一分子水。',
+    tip:'成肽也是“酸脱羟基胺脱氢”。'
+  },
+  {
+    id:'q34', type:'取代反应', title:'乙醇与 HBr 制溴乙烷',
+    left:'CH3CH2OH + HBr', right:'CH3CH2Br + H2O', condition:'加热',
+    bondOptions:[
+      {id:'b1',label:'醇中 C—O 键',correct:true},
+      {id:'b2',label:'H—Br 键',correct:true},
+      {id:'b3',label:'羟基中 O—H 键',correct:false},
+      {id:'b4',label:'C—C 键',correct:false}
+    ],
+    bondExplain:'醇与氢卤酸发生取代，醇的 C—O 键断裂，—OH 被卤素原子取代，H—Br 断裂。',
+    condDistractors:['常温下迅速反应','浓硫酸，170℃','银氨溶液，水浴','FeBr3 催化'],
+    condExplain:'乙醇与 HBr 需要加热才能顺利发生取代。',
+    tip:'醇 + HX → 卤代烃，断 C—O，需加热。'
+  },
+  {
+    id:'q35', type:'复分解反应', title:'乙酸与 NaHCO3 反应',
+    left:'CH3COOH + NaHCO3', right:'CH3COONa + CO2 + H2O', condition:'常温',
+    bondOptions:[
+      {id:'b1',label:'羧基中的 O—H 键',correct:true},
+      {id:'b2',label:'HCO3 中的 H—O 键',correct:false},
+      {id:'b3',label:'C—C 键',correct:false},
+      {id:'b4',label:'C=O 键',correct:false}
+    ],
+    bondExplain:'羧酸酸性强于碳酸，羧基 O—H 断裂提供 H+，与 HCO3⁻ 反应生成 CO2 和 H2O。',
+    condDistractors:['浓硫酸，加热','银氨溶液，水浴','NaOH 醇溶液，加热','光照'],
+    condExplain:'羧酸与碳酸氢钠常温即可反应，放出 CO2，可用于鉴别羧酸和酚。',
+    tip:'羧酸 + NaHCO3 → CO2；苯酚不能。'
+  },
+  {
+    id:'q36', type:'加成反应', title:'苯催化加氢生成环己烷',
+    left:'C6H6 + 3H2', right:'C6H12（环己烷）', condition:'Ni，加热加压',
+    bondOptions:[
+      {id:'b1',label:'苯环大 π 键',correct:true},
+      {id:'b2',label:'H—H 键',correct:true},
+      {id:'b3',label:'苯环 C—H 键',correct:false},
+      {id:'b4',label:'C—C σ 键',correct:false}
+    ],
+    bondExplain:'苯环的大 π 键在催化加氢时断裂，3 分子 H2 的 H—H 断裂，生成环己烷。',
+    condDistractors:['溴水','FeBr3 催化','浓硫酸，50~60℃水浴','光照'],
+    condExplain:'苯环比较稳定，加氢需要 Ni 催化剂、加热加压。',
+    tip:'苯也能加氢，但条件比烯烃苛刻。'
+  },
+  {
+    id:'q37', type:'裂化反应', title:'十六烷裂化',
+    left:'C16H34', right:'C8H18 + C8H16', condition:'催化剂，加热（裂化）',
+    bondOptions:[
+      {id:'b1',label:'长链中的 C—C 键',correct:true},
+      {id:'b2',label:'C—H 键',correct:false},
+      {id:'b3',label:'产物中的 C=C π 键',correct:false},
+      {id:'b4',label:'H—H 键',correct:false}
+    ],
+    bondExplain:'裂化是把长链烷烃的 C—C 键断裂，生成较短链的烷烃和烯烃。',
+    condDistractors:['光照','溴水','银氨溶液，水浴','NaOH 水溶液，加热'],
+    condExplain:'工业裂化需要催化剂并加热，提高轻质油产量。',
+    tip:'裂化断长链 C—C，得到烷烃 + 烯烃。'
+  },
+  {
+    id:'q38', type:'置换反应', title:'乙醇与金属钠反应',
+    left:'2C2H5OH + 2Na', right:'2C2H5ONa + H2', condition:'常温',
+    bondOptions:[
+      {id:'b1',label:'羟基中的 O—H 键',correct:true},
+      {id:'b2',label:'乙醇中的 C—O 键',correct:false},
+      {id:'b3',label:'C—H 键',correct:false},
+      {id:'b4',label:'产物中的 O—Na 键',correct:false}
+    ],
+    bondExplain:'醇羟基上的氢有一定活性，被钠置换：O—H 断裂，生成乙醇钠并放出 H2；C—O 键保留。',
+    condDistractors:['加热','浓硫酸，170℃','NaOH 水溶液，加热','光照'],
+    condExplain:'乙醇与钠常温即可反应，但比水与钠反应缓和得多。',
+    tip:'醇与钠断 O—H；活泼性：水 ＞ 醇。'
+  },
+  {
+    id:'q39', type:'氧化反应', title:'乙醇被强氧化剂氧化成乙酸',
+    left:'5C2H5OH + 4KMnO4 + 6H2SO4', right:'5CH3COOH + 4MnSO4 + 2K2SO4 + 11H2O', condition:'酸性 KMnO4 溶液',
+    bondOptions:[
+      {id:'b1',label:'羟基中的 O—H 键',correct:true},
+      {id:'b2',label:'α-C 上的 C—H 键',correct:true},
+      {id:'b3',label:'醇中 C—O 键',correct:false},
+      {id:'b4',label:'C—C 键',correct:false}
+    ],
+    bondExplain:'强氧化剂（酸性 KMnO4/K2Cr2O7）把伯醇直接氧化为羧酸：羟基 O—H 和 α-C 上的 C—H 均断裂，中间先成醛再成酸。',
+    condDistractors:['Cu/Ag 作催化剂，加热','银氨溶液，水浴','NaOH 醇溶液，加热','浓硫酸，140℃'],
+    condExplain:'Cu/Ag 催化氧化只能到醛；要到羧酸必须用酸性 KMnO4 等强氧化剂。',
+    tip:'催化氧化得醛，强氧化得酸；两者都先断 O—H 和 α-C—H。'
+  },
+  {
+    id:'q40', type:'氧化反应', title:'2-丙醇催化氧化成丙酮',
+    left:'2CH3CH(OH)CH3 + O2', right:'2CH3COCH3 + 2H2O', condition:'Cu 或 Ag 作催化剂，加热',
+    bondOptions:[
+      {id:'b1',label:'羟基中的 O—H 键',correct:true},
+      {id:'b2',label:'α-C 上的 C—H 键（与羟基相连碳）',correct:true},
+      {id:'b3',label:'β-C 上的 C—H 键',correct:false},
+      {id:'b4',label:'C—O 键',correct:false}
+    ],
+    bondExplain:'仲醇催化氧化生成酮：断羟基 O—H 和与羟基相连碳（α-C）上的 C—H，C—O 单键变为 C=O。',
+    condDistractors:['酸性 KMnO4 溶液','银氨溶液，水浴','新制 Cu(OH)2，煮沸','浓硫酸，170℃'],
+    condExplain:'醇的催化氧化统一用 Cu/Ag 并加热；伯醇得醛，仲醇得酮。',
+    tip:'伯醇→醛，仲醇→酮；都断 O—H 和 α-C—H。'
+  },
+  {
+    id:'q41', type:'消去反应', title:'2-丁醇消去制 2-丁烯',
+    left:'CH3CH(OH)CH2CH3', right:'CH3CH=CHCH3 + H2O', condition:'浓硫酸，170℃',
+    bondOptions:[
+      {id:'b1',label:'C—O 键（羟基与 α-C 之间）',correct:true},
+      {id:'b2',label:'β-C 上的 C—H 键',correct:true},
+      {id:'b3',label:'羟基中的 O—H 键',correct:false},
+      {id:'b4',label:'C—C 键',correct:false}
+    ],
+    bondExplain:'醇消去时 α-C 脱去 —OH（C—O 断裂），相邻 β-C 脱去一个 H（β-C—H 断裂）。2-丁醇主要从含氢较少的 β-C 上脱 H，生成 2-丁烯。',
+    condDistractors:['浓硫酸，140℃','NaOH 醇溶液，加热','Ni，加热','溴水'],
+    condExplain:'醇分子内脱水用浓硫酸并加热到 170℃。',
+    tip:'消去：—OH 从 α-C 脱，H 从相邻 β-C 脱。'
+  },
+  {
+    id:'q42', type:'氧化反应', title:'乙醛催化氧化成乙酸',
+    left:'2CH3CHO + O2', right:'2CH3COOH', condition:'催化剂（如锰盐），加热',
+    bondOptions:[
+      {id:'b1',label:'醛基中的 C—H 键',correct:true},
+      {id:'b2',label:'氧气中的 O=O 键',correct:true},
+      {id:'b3',label:'醛基中的 C=O 键',correct:false},
+      {id:'b4',label:'甲基上的 C—H 键',correct:false}
+    ],
+    bondExplain:'乙醛催化氧化成乙酸：醛基上的 C—H 断裂并插入 O，氧气中 O=O 断裂；C=O 双键保留。',
+    condDistractors:['银氨溶液，水浴','新制 Cu(OH)2，煮沸','浓硫酸，170℃','NaOH 醇溶液，加热'],
+    condExplain:'工业上用 O2 在催化剂、加热条件下把乙醛氧化成乙酸；银氨溶液和新制 Cu(OH)2 是实验室检验醛基的试剂。',
+    tip:'乙醛催化氧化得乙酸，断醛基 C—H 和 O=O。'
+  },
+  {
+    id:'q43', type:'氧化反应', title:'丙醛发生银镜反应',
+    left:'CH3CH2CHO + 2[Ag(NH3)2]OH', right:'CH3CH2COONH4 + 2Ag↓ + 3NH3 + H2O', condition:'银氨溶液，水浴加热',
+    bondOptions:[
+      {id:'b1',label:'醛基中的 C—H 键',correct:true},
+      {id:'b2',label:'亚甲基上的 C—H 键',correct:false},
+      {id:'b3',label:'醛基中的 C=O 键',correct:false},
+      {id:'b4',label:'C—C 键',correct:false}
+    ],
+    bondExplain:'醛类银镜反应的实质都是醛基 C—H 断裂、醛基被氧化成羧基（在氨性溶液中生成羧酸铵）。',
+    condDistractors:['新制 Cu(OH)2，煮沸','NaOH 醇溶液，加热','浓硫酸，加热','光照'],
+    condExplain:'银镜反应必须水浴加热，不能直接煮沸。',
+    tip:'凡是含醛基的物质都能银镜，断醛基 C—H。'
+  },
+  {
+    id:'q45', type:'消去反应', title:'2-溴丁烷消去制 2-丁烯',
+    left:'CH3CHBrCH2CH3 + NaOH', right:'CH3CH=CHCH3 + NaBr + H2O', condition:'NaOH 醇溶液，加热',
+    bondOptions:[
+      {id:'b1',label:'C—Br 键（α-C 上）',correct:true},
+      {id:'b2',label:'β-C 上的 C—H 键',correct:true},
+      {id:'b3',label:'O—H 键（水中）',correct:false},
+      {id:'b4',label:'C—C 键',correct:false}
+    ],
+    bondExplain:'卤代烃消去：α-C 脱去 Br（C—Br 断），相邻 β-C 脱去 H（β-C—H 断）。2-溴丁烷主要从含氢较少的 β-C 脱 H，生成 2-丁烯。',
+    condDistractors:['NaOH 水溶液，加热','浓硫酸，140℃','光照','银氨溶液，水浴'],
+    condExplain:'卤代烃消去必须用 NaOH 醇溶液并加热；水溶液则发生水解取代。',
+    tip:'消去一定从 β-C 上脱 H；2-溴丁烷主产物是 2-丁烯。'
+  },
+  {
+    id:'q46', type:'中和 / 复分解反应', title:'乙酸与 NaOH 中和',
+    left:'CH3COOH + NaOH', right:'CH3COONa + H2O', condition:'常温',
+    bondOptions:[
+      {id:'b1',label:'羧基中的 O—H 键',correct:true},
+      {id:'b2',label:'羧基中的 C—O 键',correct:false},
+      {id:'b3',label:'羧基中的 C=O 键',correct:false},
+      {id:'b4',label:'C—C 键',correct:false}
+    ],
+    bondExplain:'羧酸与强碱发生中和反应，羧基 O—H 断裂，H+ 被 Na+ 取代生成羧酸钠和水。',
+    condDistractors:['浓硫酸，加热','银氨溶液，水浴','NaOH 醇溶液，加热','光照'],
+    condExplain:'羧酸与 NaOH 常温即可中和。注意苯酚也能与 NaOH 反应，而乙醇不能。',
+    tip:'羧酸中和断 O—H；酸性：羧酸 ＞ 碳酸 ＞ 苯酚 ＞ 水 ＞ 醇。'
+  },
+  {
+    id:'q47', type:'复分解反应', title:'乙酸与碳酸钠反应',
+    left:'2CH3COOH + Na2CO3', right:'2CH3COONa + CO2 + H2O', condition:'常温',
+    bondOptions:[
+      {id:'b1',label:'羧基中的 O—H 键',correct:true},
+      {id:'b2',label:'CO3²⁻ 中的 C—O 键',correct:false},
+      {id:'b3',label:'羧基中的 C=O 键',correct:false},
+      {id:'b4',label:'C—C 键',correct:false}
+    ],
+    bondExplain:'羧酸酸性强于碳酸，羧基 O—H 断裂提供 H+，与 CO3²⁻ 反应生成 CO2 和 H2O。',
+    condDistractors:['浓硫酸，加热','银氨溶液，水浴','NaOH 醇溶液，加热','光照'],
+    condExplain:'乙酸与 Na2CO3、NaHCO3 常温均放出 CO2，可用于鉴别羧酸与酚、醇。',
+    tip:'羧酸 + Na2CO3/NaHCO3 → CO2；苯酚不能。'
+  },
+  {
+    id:'q48', type:'加成反应', title:'乙烯与氯化氢加成',
+    left:'CH2=CH2 + HCl', right:'CH3CH2Cl', condition:'催化剂，加热（一定条件）',
+    bondOptions:[
+      {id:'b1',label:'C=C 中的 π 键',correct:true},
+      {id:'b2',label:'H—Cl 键',correct:true},
+      {id:'b3',label:'C—H 键',correct:false},
+      {id:'b4',label:'C—C σ 键',correct:false}
+    ],
+    bondExplain:'烯烃与卤化氢加成：C=C 的 π 键和 H—Cl 断裂，H 和 Cl 分别加到双键两碳上。乙烯对称，产物唯一。',
+    condDistractors:['光照','溴水','NaOH 醇溶液，加热','银氨溶液，水浴'],
+    condExplain:'烯烃与 HCl 加成需要一定条件（催化剂、加热）；与 Br2 加成则常温即可。',
+    tip:'烯与 HX 加成断 π 键和 H—X；不对称烯烃遵循马氏规则。'
+  },
+  {
+    id:'q49', type:'加成反应', title:'乙炔与足量溴水加成',
+    left:'HC≡CH + 2Br2', right:'CHBr2—CHBr2', condition:'溴水（或 Br2/CCl4）',
+    bondOptions:[
+      {id:'b1',label:'C≡C 中的两个 π 键',correct:true},
+      {id:'b2',label:'Br—Br 键',correct:true},
+      {id:'b3',label:'C—H 键',correct:false},
+      {id:'b4',label:'C—C σ 键',correct:false}
+    ],
+    bondExplain:'碳碳三键含两个 π 键，与足量溴水加成时两个 π 键都断裂，两分子 Br2 的 Br—Br 断裂。',
+    condDistractors:['光照','Ni，加热','浓硫酸，170℃','银氨溶液，水浴'],
+    condExplain:'炔烃与溴水常温加成，使溴水褪色，不需要催化剂。',
+    tip:'三键 + 足量溴水：断 2 个 π 键，消耗 2 分子 Br2。'
+  },
+  {
+    id:'q50', type:'取代反应', title:'甲苯的硝化反应',
+    left:'C6H5CH3 + HNO3', right:'邻/对-CH3C6H4NO2 + H2O', condition:'浓硫酸，50~60℃ 水浴加热',
+    bondOptions:[
+      {id:'b1',label:'苯环上的 C—H 键',correct:true},
+      {id:'b2',label:'硝酸中的 N—O 键',correct:true},
+      {id:'b3',label:'甲基上的 C—H 键',correct:false},
+      {id:'b4',label:'苯环大 π 键',correct:false}
+    ],
+    bondExplain:'甲苯硝化与苯类似：苯环上的 C—H 被 —NO2 取代，硝酸中 N—O 键断裂生成 NO2+；甲基使邻、对位更易发生取代。',
+    condDistractors:['FeBr3 催化','光照','浓硫酸，170℃','银氨溶液，水浴'],
+    condExplain:'硝化条件与苯相同：浓硫酸催化吸水，50~60℃ 水浴加热。',
+    tip:'甲苯硝化条件同苯，—CH3 使邻、对位活化。'
+  }
+];
+
+/* ---------- 工具 ---------- */
+function chem(s){
+  return String(s).split(/(<svg[\s\S]*?<\/svg>)/g).map((p,i)=>
+    i%2===1?p:p.replace(/([A-Za-z\)\)])(\d+)/g,'$1<sub>$2</sub>')
+  ).join('');
+}
+function svgRing(inner,leftLabel,rightLabel){
+  const pts='96,46 78,14.8 42,14.8 24,46 42,77.2 78,77.2';
+  const circle=inner?'<circle cx="60" cy="46" r="21" fill="none" stroke="currentColor" stroke-width="2.2"/>':'';
+  const l=leftLabel?'<line x1="24" y1="46" x2="10" y2="46" stroke="currentColor" stroke-width="2.4"/>':'';
+  const r=rightLabel?'<line x1="96" y1="46" x2="110" y2="46" stroke="currentColor" stroke-width="2.4"/>':'';
+  return '<span class="ringmol">'+
+    (leftLabel?'<span class="ring-label left">'+leftLabel+'</span>':'')+
+    '<svg class="benzene" viewBox="0 0 160 92" aria-hidden="true"><polygon points="'+pts+'" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>'+circle+l+r+'</svg>'+
+    (rightLabel?'<span class="ring-label right">'+rightLabel+'</span>':'')+
+  '</span>';
+}
+function benzene(s){
+  let t=String(s);
+  t=t.replace(/C6H12（环己烷）/g,()=>svgRing(false));
+  t=t.replace(/HOOC—C6H4—COOH/g,()=>svgRing(true,'HOOC','COOH'));
+  t=t.replace(/C6H5CH3/g,()=>svgRing(true,'','CH3'));
+  t=t.replace(/C6H5COOH/g,()=>svgRing(true,'','COOH'));
+  t=t.replace(/C6H5NH2/g,()=>svgRing(true,'','NH2'));
+  t=t.replace(/C6H5ONa/g,()=>svgRing(true,'','ONa'));
+  t=t.replace(/C6H5OH/g,()=>svgRing(true,'','OH'));
+  t=t.replace(/C6H5NO2/g,()=>svgRing(true,'','NO2'));
+  t=t.replace(/C6H5Br/g,()=>svgRing(true,'','Br'));
+  t=t.replace(/C6H2Br3OH/g,()=>svgRing(true,'2,4,6-Br3','OH'));
+  t=t.replace(/CH3C6H4NO2/g,()=>svgRing(true,'CH3','NO2'));
+  t=t.replace(/C6H5O/g,()=>svgRing(true,'','O—'));
+  t=t.replace(/C6H6/g,()=>svgRing(true));
+  return t;
+}
+const TAGS=['醇/酚','醛','卤代烃','羧酸/酯','烯烃','炔烃','苯及同系物','聚合/水解','其他'];
+const TAG_OVERRIDE={q13:'羧酸/酯',q25:'聚合/水解'};
+const TAG_COLORS={'醇/酚':'#0284c7','醛':'#d97706','卤代烃':'#dc2626','羧酸/酯':'#059669','烯烃':'#4f46e5','炔烃':'#7c3aed','苯及同系物':'#475569','聚合/水解':'#0d9488','其他':'#6b7280'};
+function tagOf(q){
+  if(TAG_OVERRIDE[q.id])return TAG_OVERRIDE[q.id];
+  const t=q.title;
+  if(/醇|苯酚/.test(t))return '醇/酚';
+  if(/醛|银镜/.test(t))return '醛';
+  if(/卤代烃|溴乙烷|溴丁烷/.test(t))return '卤代烃';
+  if(/乙酸|羧酸|酯|NaHCO3|Na2CO3/.test(t))return '羧酸/酯';
+  if(/烯/.test(t)&&!/炔/.test(t))return '烯烃';
+  if(/炔/.test(t))return '炔烃';
+  if(/苯/.test(t))return '苯及同系物';
+  if(/聚合|淀粉|蔗糖|蛋白质|油脂/.test(t))return '聚合/水解';
+  return '其他';
+}
+function badgeHTML(q){
+  const t=tagOf(q),c=TAG_COLORS[t];
+  return '<span class="badge" style="background:'+c+'22;color:'+c+'">'+t+'</span>';
+}
+function shuffle(arr){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+const KEY='orgchem_review_progress_v1';
+function load(){
+  try{const p=JSON.parse(localStorage.getItem(KEY));if(p&&typeof p==='object')return p;}catch(e){}
+  return {bondDone:0,bondCorrect:0,condDone:0,condCorrect:0,wrong:[]};
+}
+function save(p){try{localStorage.setItem(KEY,JSON.stringify(p));}catch(e){}}
+let progress=load();
+
+const app=document.getElementById('app');
+const nav=document.getElementById('nav');
+let view='home';
+let session=null;
+
+function setNav(v){
+  view=v;
+  [...nav.querySelectorAll('button')].forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+}
+nav.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-view]');
+  if(!b)return;
+  const v=b.dataset.view;
+  if(v==='bond'||v==='condition'||v==='mixed'){startQuiz(v);}
+  else{setNav(v);renderView();}
+});
+
+function equationHTML(q,mode){
+  const cond=mode==='condition'?'<span class="rxn">—[ ? ]→</span>':'<span class="rxn">—['+q.condition+']→</span>';
+  return chem(benzene(q.left))+' '+cond+' '+chem(benzene(q.right));
+}
+
+/* ---------- 首页 ---------- */
+function renderHome(){
+  const accB=progress.bondDone?Math.round(progress.bondCorrect/progress.bondDone*100):0;
+  const accC=progress.condDone?Math.round(progress.condCorrect/progress.condDone*100):0;
+  app.innerHTML=`
+  <div class="card hero">
+    <p style="color:var(--muted)">覆盖取代、加成、消去、酯化、水解、氧化、还原、聚合、显色等 ${Q.length} 个高频反应。每题先自己做，再看解析；做错自动进错题本。</p>
+    <div class="mode-grid">
+      <div class="mode-card" data-go="bond"><h3>① 断键专练</h3><p>给反应，选出需要断裂的键（多选），配机理提示。</p></div>
+      <div class="mode-card" data-go="condition"><h3>② 条件专练</h3><p>给反应，选催化剂、溶剂和温度，专治条件混淆。</p></div>
+      <div class="mode-card" data-go="focus"><h3>③ 专题精练</h3><p>按醇、醛、卤代烃、羧酸等考点抽题，集中突破。</p></div>
+      <div class="mode-card" data-go="mixed"><h3>④ 综合测验</h3><p>断键题与条件题随机混合，模拟复习检测。</p></div>
+      <div class="mode-card" data-go="reference"><h3>⑤ 速查表</h3><p>按反应类型/关键词筛选，考前快速过一遍。</p></div>
+      <div class="mode-card" data-go="wrong"><h3>⑥ 错题本</h3><p>只练曾经做错的题，可逐条移除。</p></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>${progress.bondDone}</b>断键已练 / 正确率 ${accB}%</div>
+      <div class="stat"><b>${progress.condDone}</b>条件已练 / 正确率 ${accC}%</div>
+      <div class="stat"><b>${progress.wrong.length}</b>错题待攻克</div>
+    </div>
+  </div>`;
+  app.querySelectorAll('[data-go]').forEach(c=>c.addEventListener('click',()=>{
+    const g=c.dataset.go;
+    if(g==='bond'||g==='condition'||g==='mixed'){startQuiz(g);}
+    else{setNav(g);renderView();}
+  }));
+}
+
+/* ---------- 测验 ---------- */
+function startQuiz(mode,queue,isReview){
+  setNav(mode);
+  let list;
+  if(queue&&queue.length){
+    list=shuffle(queue.map(x=>({qid:x.qid,mode:x.mode})));
+  }else if(mode==='mixed'){
+    list=shuffle(Q).map(q=>({qid:q.id,mode:Math.random()<.5?'bond':'condition'}));
+  }else{
+    list=shuffle(Q).map(q=>({qid:q.id,mode:mode}));
+  }
+  session={list,index:0,mode,queueMode:!!isReview};
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const item=session.list[session.index];
+  const q=Q.find(x=>x.id===item.qid);
+  const mode=item.mode;
+  const isBond=mode==='bond';
+  let opts;
+  if(isBond){
+    opts=shuffle(q.bondOptions);
+  }else{
+    opts=shuffle([{id:'answer',label:q.condition,correct:true}].concat(
+      q.condDistractors.map((d,i)=>({id:'d'+i,label:d,correct:false}))
+    ));
+  }
+  const pct=Math.round(session.index/session.list.length*100);
+  app.innerHTML=`
+  <div class="card">
+    <div class="qhead">
+      <h2>${badgeHTML(q)}<span class="badge">${q.type}</span>${q.title}</h2>
+      <span class="progress">第 ${session.index+1} / ${session.list.length} 题 · ${isBond?'断键':'条件'}</span>
+    </div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="eq-label">反应方程式</div>
+    <div class="equation">${equationHTML(q,mode)}</div>
+    <p class="prompt">${isBond?'请点击该反应中需要断裂的键（可多选）：':'请选择该反应的条件（单选）：'}</p>
+    <div class="options" id="opts"></div>
+    <div class="actions">
+      <button class="primary" id="submit">提交答案</button>
+      <button class="ghost" id="skip">跳过</button>
+    </div>
+    <div class="feedback" id="fb"></div>
+    <div class="actions" id="nextWrap" style="display:none">
+      <button class="primary" id="next">${session.index===session.list.length-1?'查看结果':'下一题'}</button>
+    </div>
+  </div>`;
+  const optBox=document.getElementById('opts');
+  opts.forEach((o,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';btn.dataset.id=o.id;btn.dataset.index=String.fromCharCode(65+i);btn.textContent=o.label;
+    btn.addEventListener('click',()=>{
+      if(optBox.dataset.locked==='1')return;
+      if(isBond){btn.classList.toggle('selected');}
+      else{[...optBox.children].forEach(c=>c.classList.remove('selected'));btn.classList.add('selected');}
+    });
+    optBox.appendChild(btn);
+  });
+  document.getElementById('submit').addEventListener('click',()=>submit(q,mode,opts));
+  document.getElementById('skip').addEventListener('click',nextQuestion);
+  document.getElementById('next').addEventListener('click',nextQuestion);
+}
+
+function submit(q,mode,allOpts){
+  const optBox=document.getElementById('opts');
+  if(optBox.dataset.locked==='1')return;
+  const chosen=[...optBox.children].filter(c=>c.classList.contains('selected')).map(c=>c.dataset.id);
+  if(chosen.length===0){alert('请先选择至少一个答案');return;}
+  optBox.dataset.locked='1';
+  const correctIds=allOpts.filter(o=>o.correct).map(o=>o.id);
+  const isOK=correctIds.length===chosen.length&&correctIds.every(id=>chosen.includes(id));
+
+  [...optBox.children].forEach(c=>{
+    const o=allOpts.find(x=>x.id===c.dataset.id);
+    if(o.correct)c.classList.add('correct');
+    else if(c.classList.contains('selected'))c.classList.add('wrong');
+  });
+
+  if(mode==='bond'){
+    progress.bondDone++;
+    if(isOK)progress.bondCorrect++;
+  }else{
+    progress.condDone++;
+    if(isOK)progress.condCorrect++;
+  }
+  progress.wrong=progress.wrong.filter(w=>!(w.qid===q.id&&w.mode===mode));
+  if(!isOK)progress.wrong.push({qid:q.id,mode:mode,ts:Date.now()});
+  save(progress);
+
+  const explain=mode==='bond'?q.bondExplain:q.condExplain;
+  const ansLabels=allOpts.filter(o=>o.correct).map(o=>o.label).join('；');
+  const fb=document.getElementById('fb');
+  fb.className='feedback show '+(isOK?'ok':'err');
+  fb.innerHTML=`<h4>${isOK?'回答正确':'回答有误'}</h4>
+    <div class="answer-line"><b>正确答案：</b>${ansLabels}</div>
+    <p>${explain}</p>
+    <div class="tip">记忆技巧：${q.tip}</div>`;
+  document.getElementById('nextWrap').style.display='flex';
+}
+
+function nextQuestion(){
+  session.index++;
+  if(session.index>=session.list.length){renderResult();return;}
+  renderQuestion();
+}
+
+function renderResult(){
+  if(session.queueMode){
+    const remain=progress.wrong.filter(w=>session.list.some(x=>x.qid===w.qid&&x.mode===w.mode));
+    if(remain.length){
+      app.innerHTML=`<div class="card summary"><h2>错题重练完成</h2><p>还有 ${remain.length} 道错题未掌握，可继续重练。</p>
+      <div class="actions" style="justify-content:center"><button class="primary" id="again">继续重练</button><button class="ghost" id="tohome">返回首页</button></div></div>`;
+      document.getElementById('again').onclick=()=>startQuiz('mixed',remain,true);
+      document.getElementById('tohome').onclick=()=>{setNav('home');renderView();};
+      return;
+    }
+  }
+  const bAcc=progress.bondDone?Math.round(progress.bondCorrect/progress.bondDone*100):0;
+  const cAcc=progress.condDone?Math.round(progress.condCorrect/progress.condDone*100):0;
+  app.innerHTML=`<div class="card summary">
+    <h2>本轮练习完成！</h2>
+    <p>断键累计正确率：<b>${bAcc}%</b>（${progress.bondCorrect}/${progress.bondDone}）</p>
+    <p>条件累计正确率：<b>${cAcc}%</b>（${progress.condCorrect}/${progress.condDone}）</p>
+    <p>当前错题：<b>${progress.wrong.length}</b> 道</p>
+    <div class="actions" style="justify-content:center">
+      <button class="primary" id="again">再练一轮</button>
+      <button class="ghost" id="tohome">返回首页</button>
+      <button class="ghost" id="towrong">看错题本</button>
+    </div>
+  </div>`;
+  document.getElementById('again').onclick=()=>startQuiz(session.mode);
+  document.getElementById('tohome').onclick=()=>{setNav('home');renderView();};
+  document.getElementById('towrong').onclick=()=>{setNav('wrong');renderView();};
+}
+
+/* ---------- 专题精练 ---------- */
+function renderFocus(){
+  const counts={};TAGS.forEach(t=>counts[t]=0);Q.forEach(q=>counts[tagOf(q)]++);
+  app.innerHTML=`<div class="card">
+    <h2 style="margin-top:0">专题精练</h2>
+    <p style="color:var(--muted)">按考点抽取题目，可多选。不勾选则练习全部 ${Q.length} 题。</p>
+    <div id="tagChips" style="display:flex;flex-wrap:wrap;gap:8px">
+      ${TAGS.map(t=>`<button class="tag-chip" data-tag="${t}">${t}<span class="cnt">${counts[t]}</span></button>`).join('')}
+    </div>
+    <div class="actions"><button class="primary" id="startFocus">开始练习</button></div>
+  </div>`;
+  const selected=new Set();
+  app.querySelectorAll('.tag-chip').forEach(c=>c.addEventListener('click',()=>{
+    const t=c.dataset.tag;
+    if(selected.has(t)){selected.delete(t);c.classList.remove('on');}
+    else{selected.add(t);c.classList.add('on');}
+  }));
+  document.getElementById('startFocus').onclick=()=>{
+    const pool=selected.size?Q.filter(q=>selected.has(tagOf(q))):Q;
+    startQuiz('mixed',pool.map(q=>({qid:q.id,mode:Math.random()<.5?'bond':'condition'})),false);
+  };
+}
+
+/* ---------- 速查表 ---------- */
+function renderReference(){
+  const types=['全部'].concat([...new Set(Q.map(q=>q.type))]);
+  app.innerHTML=`<div class="card">
+    <h2 style="margin-top:0">反应速查表</h2>
+    <div class="filters">
+      <input id="kw" placeholder="搜索反应名、方程式、关键词，如：消去 / 酯化 / 170">
+      <select id="type">${types.map(t=>`<option>${t}</option>`).join('')}</select>
+    </div>
+    <div id="reflist"></div>
+  </div>`;
+  const kw=document.getElementById('kw'),type=document.getElementById('type'),list=document.getElementById('reflist');
+  function draw(){
+    const k=kw.value.trim().toLowerCase(),t=type.value;
+    const arr=Q.filter(q=>{
+      const hay=(q.title+q.type+q.left+q.right+q.condition+q.tip+q.bondExplain+q.condExplain).toLowerCase();
+      return (t==='全部'||q.type===t)&&(!k||hay.includes(k));
+    });
+    if(!arr.length){list.innerHTML='<div class="empty">没有匹配的反应，换个关键词试试。</div>';return;}
+    const groups={};
+    arr.forEach(q=>{const g=tagOf(q);(groups[g]=groups[g]||[]).push(q);});
+    let html='';
+    TAGS.forEach(g=>{
+      if(!groups[g])return;
+      html+='<div class="ref-section">'+g+'<small>'+groups[g].length+' 个反应</small></div>';
+      html+=groups[g].map(q=>{
+        const bonds=q.bondOptions.filter(o=>o.correct).map(o=>o.label).join('、');
+        return `<div class="ref-card">
+          <h3>${badgeHTML(q)}<span class="badge">${q.type}</span>${q.title}</h3>
+          <div class="ref-eq">${chem(benzene(q.left))} —[${q.condition}]→ ${chem(benzene(q.right))}</div>
+          <div class="ref-meta"><b>断键：</b>${bonds}</div>
+          <div class="ref-meta"><b>条件：</b>${q.condition}</div>
+          <div class="ref-tip">技巧：${q.tip}</div>
+        </div>`;
+      }).join('');
+    });
+    list.innerHTML=html;
+  }
+  kw.addEventListener('input',draw);type.addEventListener('change',draw);draw();
+}
+
+/* ---------- 错题本 ---------- */
+function renderWrong(){
+  if(!progress.wrong.length){
+    app.innerHTML=`<div class="card"><div class="empty"><h2>错题本是空的</h2><p>先去做几道练习，做错的题会自动收进这里。</p></div></div>`;
+    return;
+  }
+  app.innerHTML=`<div class="card">
+    <h2 style="margin-top:0">错题本（${progress.wrong.length} 道）</h2>
+    <div class="actions" style="margin-top:0">
+      <button class="primary" id="practice">重练全部错题</button>
+      <button class="ghost" id="clear">清空错题本</button>
+    </div>
+    <div style="margin-top:16px" id="wlist"></div>
+  </div>`;
+  const wlist=document.getElementById('wlist');
+  wlist.innerHTML=progress.wrong.slice().reverse().map(w=>{
+    const q=Q.find(x=>x.id===w.qid);
+    if(!q)return '';
+    return `<div class="wrong-item">
+      <div><div>${badgeHTML(q)}${q.title}</div><div class="mini">${w.mode==='bond'?'断键题':'条件题'} · ${q.type}</div></div>
+      <button class="ghost" data-remove="${w.qid}|${w.mode}">移除</button>
+    </div>`;
+  }).join('');
+  wlist.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{
+    const [qid,mode]=b.dataset.remove.split('|');
+    progress.wrong=progress.wrong.filter(w=>!(w.qid===qid&&w.mode===mode));
+    save(progress);renderWrong();
+  }));
+  document.getElementById('practice').onclick=()=>startQuiz('mixed',progress.wrong.slice(),true);
+  document.getElementById('clear').onclick=()=>{
+    if(confirm('确定清空错题本吗？此操作不可恢复。')){progress.wrong=[];save(progress);renderWrong();}
+  };
+}
+
+function renderView(){
+  if(view==='home')renderHome();
+  else if(view==='focus')renderFocus();
+  else if(view==='reference')renderReference();
+  else if(view==='wrong')renderWrong();
+  else startQuiz(view);
+}
+renderHome();
+</script>
+</body>
+</html>
